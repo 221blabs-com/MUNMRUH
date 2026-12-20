@@ -3,22 +3,20 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLenis } from 'lenis/react';
-import { FestoraMark } from './Festora';
-import { routeLabel } from '@/content/nav';
 import { markNavigated } from '@/lib/motion';
 
-type Phase = 'idle' | 'cover' | 'reveal';
-const COVER_MS = 560;
-const REVEAL_MS = 820;
+type BarState = 'idle' | 'lead' | 'done';
+/** How long the outgoing page lingers (the L-cut) before the route changes. */
+const OUT_MS = 240;
 
 const NavContext = createContext<(href: string, opts?: { replace?: boolean }) => void>(() => {});
-/** Navigate with the Festora curtain (for programmatic navigation). */
-export const useCurtainNavigate = () => useContext(NavContext);
+/** Navigate with the page cut (for programmatic navigation). */
+export const useRouteNavigate = () => useContext(NavContext);
 
 function shouldIntercept(a: HTMLAnchorElement, e: MouseEvent) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
   if (a.target && a.target !== '_self') return null;
-  if (a.hasAttribute('download') || a.dataset.noCurtain !== undefined) return null;
+  if (a.hasAttribute('download') || a.dataset.noTransition !== undefined) return null;
   const href = a.getAttribute('href');
   if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return null;
   const url = new URL(a.href, window.location.href);
@@ -29,16 +27,22 @@ function shouldIntercept(a: HTMLAnchorElement, e: MouseEvent) {
   return url.pathname + url.search + url.hash;
 }
 
+const setRoute = (v: 'out' | null) => {
+  if (v) document.documentElement.dataset.route = v;
+  else delete document.documentElement.dataset.route;
+};
+
 /**
- * Page-to-page transitions: a green curtain with the Festora mark rises over
- * the old page, the route changes underneath, then the curtain lifts away.
+ * Page-to-page transitions as a J/L cut, the way film editors overlap a scene change:
+ * the old page lingers and dims (L-cut) while a thin bar for the next page leads in
+ * ahead of the picture (J-cut); then a clean cut and the new page rises in (template.tsx).
+ * The old page stays on screen until the new one is ready, so there is no spinner.
  */
 export function RouteTransition({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const lenis = useLenis();
-  const [phase, setPhase] = useState<Phase>('idle');
-  const [label, setLabel] = useState('');
+  const [bar, setBar] = useState<BarState>('idle');
   const pending = useRef<string | null>(null);
   const timers = useRef<number[]>([]);
   const lastPath = useRef(pathname);
@@ -50,26 +54,24 @@ export function RouteTransition({ children }: { children: React.ReactNode }) {
 
   const navigate = useCallback(
     (href: string, opts?: { replace?: boolean }) => {
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce) {
-        markNavigated();
-        if (opts?.replace) router.replace(href);
-        else router.push(href);
+      markNavigated();
+      const go = () => (opts?.replace ? router.replace(href, { scroll: false }) : router.push(href, { scroll: false }));
+      pending.current = href;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        go();
         return;
       }
       clear();
-      markNavigated();
-      pending.current = href;
-      setLabel(routeLabel(new URL(href, window.location.href).pathname));
-      setPhase('cover');
+      setBar('lead');
+      setRoute('out');
+      timers.current.push(window.setTimeout(go, OUT_MS));
+      // never leave the page dimmed if the route doesn't change
       timers.current.push(
         window.setTimeout(() => {
-          if (opts?.replace) router.replace(href, { scroll: false });
-          else router.push(href, { scroll: false });
-        }, COVER_MS),
+          setRoute(null);
+          setBar('done');
+        }, OUT_MS + 8000),
       );
-      // never leave the curtain down if the route doesn't change (e.g. same path)
-      timers.current.push(window.setTimeout(() => setPhase((p) => (p === 'cover' ? 'reveal' : p)), COVER_MS + 6000));
     },
     [router],
   );
@@ -94,7 +96,7 @@ export function RouteTransition({ children }: { children: React.ReactNode }) {
     };
   }, [navigate]);
 
-  // the new route has rendered underneath: jump to top (or hash), lift the curtain
+  // the new route has rendered: cut to it at the top (or its hash)
   useEffect(() => {
     if (pathname === lastPath.current) return;
     lastPath.current = pathname;
@@ -102,6 +104,10 @@ export function RouteTransition({ children }: { children: React.ReactNode }) {
     const ours = pending.current !== null;
     const hash = pending.current?.split('#')[1];
     pending.current = null;
+    clear();
+    setRoute(null);
+    setBar((b) => (b === 'idle' ? 'idle' : 'done'));
+    timers.current.push(window.setTimeout(() => setBar('idle'), 700));
     if (!ours) return; // back/forward: let the browser restore scroll
     const target = hash ? document.getElementById(hash) : null;
     if (target) {
@@ -109,27 +115,20 @@ export function RouteTransition({ children }: { children: React.ReactNode }) {
       else target.scrollIntoView();
     } else if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
     else window.scrollTo(0, 0);
-    clear();
-    setPhase((p) => (p === 'idle' ? 'idle' : 'reveal'));
-    timers.current.push(window.setTimeout(() => setPhase('idle'), REVEAL_MS));
   }, [pathname, lenis]);
 
-  useEffect(() => () => clear(), []);
+  useEffect(
+    () => () => {
+      clear();
+      setRoute(null);
+    },
+    [],
+  );
 
   return (
     <NavContext.Provider value={navigate}>
       {children}
-      <div className="route-curtain" data-phase={phase} aria-hidden={phase === 'idle'}>
-        <div className="route-curtain__panel">
-          <div className="route-curtain__content">
-            <span className="route-curtain__pulse">
-              <FestoraMark height={64} />
-            </span>
-            <span className="font-display text-2xl text-ivory">{label}</span>
-            <span className="label text-muted">Festora · Youth Policy Conclave</span>
-          </div>
-        </div>
-      </div>
+      <div className="route-bar" data-state={bar} aria-hidden />
     </NavContext.Provider>
   );
 }

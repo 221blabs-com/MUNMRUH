@@ -13,7 +13,7 @@ export function entranceDelay(): number {
   if (introPlaying) return 2.75;
   if (w.__festoraNavAt) {
     const since = (performance.now() - w.__festoraNavAt) / 1000;
-    if (since < 0.6) return 0.6 - since;
+    if (since < 0.3) return 0.3 - since;
   }
   return 0;
 }

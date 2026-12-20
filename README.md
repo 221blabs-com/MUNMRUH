@@ -1,14 +1,14 @@
 # Festora · Youth Policy Conclave 2026
 
-The registration and ticketing site for the **MRU MUN Club's Youth Policy Conclave**, a mega youth parliament simulation run as a Lok Sabha sitting. It takes place on Tuesday, 22 December 2026, 09:00 AM – 04:00 PM, at the Auditorium, 7th Block, Malla Reddy University. There are 250 delegate seats.
+The registration and ticketing site for the **MRU MUN Club's Youth Policy Conclave**, a mega youth parliament simulation run as a Lok Sabha sitting. It takes place on Thursday, 24 December 2026, 09:00 AM – 04:00 PM, at the Auditorium, 7th Block, Malla Reddy University. There are 250 delegate seats.
 
-Presented on **Festora** (221B Labs): Festora's mark, green intro animation, page-transition curtain, loader, emails, passes and the admin "Festora Console" carry the brand throughout. The stack is Next.js 16 (App Router), Tailwind v4, three.js, Supabase, Razorpay, and Resend or SMTP for email.
+Presented on **Festora** (221B Labs): Festora's mark, green intro animation, emails, passes and the admin "Festora Console" carry the brand throughout. The stack is Next.js 16 (App Router), Tailwind v4, three.js, Supabase, Razorpay, and Resend or SMTP for email.
 
 ## What's in it
 
 | Area | Route | Notes |
 | --- | --- | --- |
-| Landing | `/` | 3D Lok Sabha chamber hero (press **Call a division** and the delegates stand in a wave), chapter cards, delegate pass |
+| Landing | `/` | 3D Lok Sabha chamber hero with the early bird pass offer (price, saving and inclusions; it switches to the regular pass automatically when early bird ends). Press **Call a division** and the delegates stand in a wave), chapter cards, delegate pass |
 | The Conclave | `/conclave` | Numbers, official poster (pointer tilt), details, people, SDG agenda |
 | Order of Business | `/agenda` | Scroll-linked timeline of the day with a live countdown |
 | The House | `/house` | Interactive 3D house map (drag to orbit, hover a seat), party roster linking to `/register?party=…`, benches |
@@ -22,7 +22,7 @@ Each delegate gets their own QR pass by email. The delegation leader also gets t
 
 ## Navigation and motion
 
-It is a multi-page app: each section is its own route. Internal links go through a Festora curtain (cover, route change, lift; about 1.3 s) instead of a hard cut. The Festora intro plays once per browser session. Every component animates in on scroll, and `prefers-reduced-motion` is honoured everywhere: transforms, smooth scroll, the intro, the curtain and the 3D scenes all go still.
+It is a multi-page app: each section is its own route. Moving between pages is a J/L cut, borrowed from film editing: the old page dims and drifts away while a thin brass bar for the next page leads in, then a clean cut and the new page rises in (under half a second). The old page stays up until the new one is ready, so there is no per-page loader. The Festora intro plays only once per browser session, on the first visit. Every component animates in on scroll, and `prefers-reduced-motion` is honoured everywhere: transforms, smooth scroll, the intro, the page cut and the 3D scenes all go still.
 
 ## Setup
 

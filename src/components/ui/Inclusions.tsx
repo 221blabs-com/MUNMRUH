@@ -3,8 +3,23 @@ import { Certificate, Cup, KitBag } from '@/components/ui/Icons';
 
 const ICONS = { kit: KitBag, certificate: Certificate, refreshments: Cup } as const;
 
-/** "What every delegate gets" — tiles (default) or a compact list for the order summary. */
-export function Inclusions({ variant = 'tiles' }: { variant?: 'tiles' | 'compact' }) {
+/** "What every delegate gets": tiles (default), a compact list for the order summary, or an inline row for the hero. */
+export function Inclusions({ variant = 'tiles' }: { variant?: 'tiles' | 'compact' | 'inline' }) {
+  if (variant === 'inline') {
+    return (
+      <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[0.875rem] text-ivory/90">
+        {INCLUSIONS.map(({ key, title }) => {
+          const Icon = ICONS[key];
+          return (
+            <li key={key} className="inline-flex items-center gap-2">
+              <Icon size={16} className="shrink-0 text-brass" />
+              {title}
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
   if (variant === 'compact') {
     return (
       <ul className="space-y-2.5 text-[0.9375rem]">

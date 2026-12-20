@@ -14,13 +14,13 @@ export const EVENT = {
   tagline: ['Debate.', 'Deliberate.', 'Drive change.'],
   summary:
     'A flagship, full-day parliamentary simulation modelled on the Indian Lok Sabha, where 250 student delegates from every school of Malla Reddy University draft, debate and vote on policy built around the UN Sustainable Development Goals.',
-  date: '22 December 2026',
-  dateShort: 'Dec 22, 2026',
-  day: 'Tuesday',
+  date: '24 December 2026',
+  dateShort: 'Dec 24, 2026',
+  day: 'Thursday',
   time: '09:00 AM – 04:00 PM',
   /** ISO instants in IST, used for the countdown and calendar. */
-  startsAt: '2026-12-22T09:00:00+05:30',
-  endsAt: '2026-12-22T16:00:00+05:30',
+  startsAt: '2026-12-24T09:00:00+05:30',
+  endsAt: '2026-12-24T16:00:00+05:30',
   venue: 'Auditorium, 7th Block',
   campus: 'Malla Reddy University',
   address: 'Maisammaguda, Dhulapally, Secunderabad, Telangana 500100',

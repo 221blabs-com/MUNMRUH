@@ -13,7 +13,7 @@ export function ConclaveBrief() {
           <PosterTilt>
             <Image
               src="/mun/poster.webp"
-              alt="Youth Policy Conclave official poster — 22 December 2026, 09:00 AM to 04:00 PM, Auditorium, 7th Block, Malla Reddy University"
+              alt="Youth Policy Conclave official poster, Auditorium, 7th Block, Malla Reddy University"
               width={1145}
               height={1373}
               className="h-auto w-full"

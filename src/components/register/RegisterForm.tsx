@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useCurtainNavigate } from '@/components/brand/RouteTransition';
+import { useRouteNavigate } from '@/components/brand/RouteTransition';
 import { LazyDelegationBench } from '@/components/three/LazyScenes';
 import { EASE_OUT } from '@/lib/motion';
 import { DEPARTMENTS, PARTIES, SCHOOLS, TEAM } from '@/content/event';
@@ -36,7 +36,7 @@ function loadCheckout() {
 const lbl = 'label text-muted';
 
 export function RegisterForm({ initialParty = '' }: { initialParty?: string }) {
-  const navigate = useCurtainNavigate();
+  const navigate = useRouteNavigate();
   const reduce = useReducedMotion();
   const [teamName, setTeamName] = useState('');
   const [party, setParty] = useState(PARTIES.some((p) => p.id === initialParty) ? initialParty : '');

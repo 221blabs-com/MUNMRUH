@@ -382,82 +382,36 @@ html[data-intro='seen'] .brand-intro {
   }
 }
 
-/* ── Route curtain ─────────────────────────────────────────────────────────── */
-.route-curtain {
+/* ── Route cut (J/L-cut) ───────────────────────────────────────────────────────
+   L-cut: the outgoing page lingers, dimming and drifting up, while
+   J-cut: the brass bar for the next page leads in before the picture changes.
+   Then a hard cut, and the new page rises in (template.tsx). */
+.route-bar {
   position: fixed;
-  inset: 0;
-  z-index: 150;
-  pointer-events: none;
-}
-.route-curtain__panel {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(70% 55% at 50% 50%, rgba(47, 138, 95, 0.22), transparent 70%),
-    var(--color-bench);
-  transform: translateY(101%);
-  will-change: transform;
-}
-.route-curtain__panel::before {
-  content: '';
-  position: absolute;
   inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(90deg, var(--color-saffron) 0 33.33%, var(--color-ivory) 33.33% 66.66%, var(--color-jade) 66.66% 100%);
-}
-.route-curtain[data-phase='cover'] {
-  pointer-events: auto;
-}
-.route-curtain[data-phase='cover'] .route-curtain__panel {
-  transform: translateY(0);
-  transition: transform 0.55s cubic-bezier(0.76, 0, 0.24, 1);
-}
-.route-curtain[data-phase='reveal'] .route-curtain__panel {
-  transform: translateY(-101%);
-  transition: transform 0.7s cubic-bezier(0.76, 0, 0.24, 1) 0.08s;
-}
-.route-curtain__content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.1rem;
+  z-index: 160;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--color-jade), var(--color-brass) 70%, var(--color-saffron));
+  transform: scaleX(0);
+  transform-origin: left;
   opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity 0.35s ease,
-    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.route-curtain[data-phase='cover'] .route-curtain__content {
+.route-bar[data-state='lead'] {
   opacity: 1;
-  transform: translateY(0);
-  transition-delay: 0.2s;
+  transform: scaleX(0.72);
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.1s;
 }
-.route-curtain__pulse {
-  animation: curtain-pulse 1.4s ease-in-out infinite;
+.route-bar[data-state='done'] {
+  opacity: 0;
+  transform: scaleX(1);
+  transition: transform 0.25s ease-out, opacity 0.35s ease 0.2s;
 }
-@keyframes curtain-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    filter: drop-shadow(0 0 0 rgba(61, 166, 114, 0));
-  }
-  50% {
-    transform: scale(1.06);
-    filter: drop-shadow(0 0 18px rgba(61, 166, 114, 0.45));
-  }
-}
-
-/* Inline loader (loading.tsx and in-page waits) */
-.festora-loader__ring {
-  animation: loader-spin 1.6s linear infinite;
-  transform-origin: center;
-}
-@keyframes loader-spin {
-  to {
-    transform: rotate(360deg);
-  }
+html[data-route='out'] main {
+  opacity: 0.18;
+  transform: translateY(-10px);
+  transition: opacity 0.24s cubic-bezier(0.4, 0, 1, 1), transform 0.24s cubic-bezier(0.4, 0, 1, 1);
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
