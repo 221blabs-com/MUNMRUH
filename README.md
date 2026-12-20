@@ -26,6 +26,8 @@ It is a multi-page app: each section is its own route. Moving between pages is a
 
 ## Setup
 
+The step-by-step guide to every environment variable, and where each value comes from, is in [`docs/SETUP.md`](docs/SETUP.md).
+
 ```bash
 npm install
 cp .env.example .env.local   # then fill it in — every variable lives in this one file
