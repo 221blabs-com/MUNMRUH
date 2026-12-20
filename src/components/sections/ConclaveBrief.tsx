@@ -8,7 +8,7 @@ export function ConclaveBrief() {
   return (
     <section className="shell py-[var(--section-y)]">
       <Stats />
-      <div className="mt-20 grid grid-cols-[minmax(0,1fr)] items-center gap-16 lg:grid-cols-12">
+      <div className="mt-12 grid grid-cols-[minmax(0,1fr)] items-center gap-12 sm:mt-20 sm:gap-16 lg:grid-cols-12">
         <Reveal className="lg:col-span-5" scale={0.94}>
           <PosterTilt>
             <Image

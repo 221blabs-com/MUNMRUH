@@ -126,8 +126,8 @@ export function RegisterForm({ initialParty = '' }: { initialParty?: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-12">
-      <div className="space-y-16 lg:col-span-7">
+    <form onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-10 sm:gap-14 lg:grid-cols-12">
+      <div className="space-y-12 sm:space-y-16 lg:col-span-7">
         {/* Delegation */}
         <fieldset>
           <legend className="label mb-6 text-brass">01 · Your delegation</legend>
@@ -140,22 +140,23 @@ export function RegisterForm({ initialParty = '' }: { initialParty?: string }) {
             <p className={lbl} id="party-label">
               Party you represent
             </p>
-            <div role="radiogroup" aria-labelledby="party-label" className="mt-4 grid gap-2 sm:grid-cols-2">
+            <div role="radiogroup" aria-labelledby="party-label" className="mt-4 grid grid-cols-2 gap-2">
               {PARTIES.map((p) => {
                 const on = party === p.id;
                 return (
                   <label
                     key={p.id}
-                    className={`relative isolate flex cursor-pointer items-center gap-3 border px-4 py-3.5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brass ${on ? 'border-transparent' : 'border-[var(--rule)] hover:border-[var(--rule-strong)]'} ${p.kind === 'movement' ? 'sm:col-span-2' : ''}`}
+                    className={`relative isolate flex cursor-pointer items-center gap-2.5 border px-3 py-2.5 transition-colors sm:gap-3 sm:px-4 sm:py-3.5 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brass ${on ? 'border-transparent' : 'border-[var(--rule)] hover:border-[var(--rule-strong)]'} ${p.kind === 'movement' ? 'col-span-2' : ''}`}
                   >
                     {on ? <motion.span layoutId="party-pick" className="absolute inset-0 -z-10 border border-brass bg-leather" transition={{ duration: reduce ? 0 : 0.45, ease: EASE_OUT }} /> : null}
                     <input type="radio" name="party" value={p.id} checked={on} onChange={() => setParty(p.id)} className="sr-only" required />
                     <span className="h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-offset-2 ring-offset-chamber" style={{ background: p.color, ['--tw-ring-color' as string]: on ? p.color : 'transparent' }} />
-                    <span className="flex-1">
+                    <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{p.abbr}</span>
-                      <span className="block text-[0.8125rem] text-muted">{p.name}</span>
+                      <span className="block text-[0.75rem] leading-snug text-muted sm:text-[0.8125rem]">{p.name}</span>
+                      {p.kind === 'movement' ? <span className="label mt-1.5 block text-[0.625rem] text-saffron sm:hidden">Movement · not ECI-recognised</span> : null}
                     </span>
-                    {p.kind === 'movement' ? <span className="label text-saffron">Movement · not ECI-recognised</span> : null}
+                    {p.kind === 'movement' ? <span className="label hidden shrink-0 text-saffron sm:inline">Movement · not ECI-recognised</span> : null}
                   </label>
                 );
               })}
@@ -184,7 +185,7 @@ export function RegisterForm({ initialParty = '' }: { initialParty?: string }) {
                 transition={{ duration: 0.5, ease: EASE_OUT }}
                 className="overflow-hidden"
               >
-              <div className={`border-t border-[var(--rule-strong)] pt-6 ${i === members.length - 1 ? '' : 'pb-12'}`}>
+              <div className={`border-t border-[var(--rule-strong)] pt-6 ${i === members.length - 1 ? '' : 'pb-9 sm:pb-12'}`}>
                 <div className="flex items-baseline justify-between gap-4">
                   <p className="font-display text-2xl">{i === 0 ? 'Delegation leader' : `Delegate ${i + 1}`}</p>
                   {i >= TEAM.min ? (
@@ -194,7 +195,7 @@ export function RegisterForm({ initialParty = '' }: { initialParty?: string }) {
                   ) : null}
                 </div>
                 {i === 0 ? <p className="mt-1 text-[0.875rem] text-muted">Receives the payment receipt and all delegation updates.</p> : null}
-                <div className="mt-6 grid gap-x-6 gap-y-7 sm:grid-cols-2">
+                <div className="mt-5 grid gap-x-6 gap-y-5 sm:mt-6 sm:grid-cols-2 sm:gap-y-7">
                   <label className="block">
                     <span className={lbl}>Full name</span>
                     <input required minLength={2} maxLength={80} className="field" value={m.name} onChange={(e) => setMember(i, 'name', e.target.value)} autoComplete={i === 0 ? 'name' : 'off'} />
@@ -236,7 +237,7 @@ export function RegisterForm({ initialParty = '' }: { initialParty?: string }) {
             </AnimatePresence>
           </ol>
           {members.length < TEAM.max ? (
-            <button type="button" onClick={addMember} className="label mt-10 inline-flex items-center gap-3 text-brass-soft hover:text-brass">
+            <button type="button" onClick={addMember} className="label mt-8 inline-flex sm:mt-10 items-center gap-3 text-brass-soft hover:text-brass">
               <Plus size={12} /> Add delegate
             </button>
           ) : null}

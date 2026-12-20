@@ -12,7 +12,7 @@ export function Sdgs() {
         lede="The Draft SDG Policy Bill is built around five UN Sustainable Development Goals. Every question, motion and amendment ties back to one of them."
       />
 
-      <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mt-10 grid gap-3 sm:mt-16 sm:gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {SDGS.map((g, i) => (
           <Reveal key={g.n} delay={i * 0.08} y={48} className="h-full">
             <article className="group relative flex h-full flex-col overflow-hidden panel p-6 transition-[transform,border-color] duration-500 hover:-translate-y-2 hover:border-[var(--rule-strong)] lg:min-h-[23rem]">
@@ -29,7 +29,7 @@ export function Sdgs() {
         ))}
       </div>
 
-      <div className="mt-24 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12">
+      <div className="mt-16 grid sm:mt-24 grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12">
         <Reveal className="lg:col-span-3">
           <p className="label text-brass">What delegates leave with</p>
         </Reveal>

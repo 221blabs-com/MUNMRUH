@@ -25,7 +25,7 @@ export function Hero() {
         className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(7,21,16,0.35)_0%,rgba(7,21,16,0.8)_40%,rgba(7,21,16,0.8)_70%,rgba(7,21,16,0.35)_100%)] md:hidden"
       />
 
-      <div className="shell flex min-h-[100svh] flex-col justify-end pb-[clamp(2.5rem,7vh,5rem)] pt-[calc(var(--header-h)+3rem)]">
+      <div className="shell flex min-h-[100svh] flex-col justify-end pb-8 sm:pb-[clamp(2.5rem,7vh,5rem)] pt-[calc(var(--header-h)+3rem)]">
         <Reveal>
           <p className="label flex flex-wrap items-center gap-x-3 gap-y-2 text-brass">
             <span className="inline-flex items-center gap-2 text-brass-soft">
@@ -100,7 +100,7 @@ export function Hero() {
         </div>
 
         <Reveal delay={0.45}>
-          <div className="mt-14 grid gap-8 border-t border-[var(--rule-strong)] pt-8 md:grid-cols-[auto_1fr] md:items-end md:gap-16">
+          <div className="mt-10 grid gap-6 border-t sm:mt-14 sm:gap-8 border-[var(--rule-strong)] pt-8 md:grid-cols-[auto_1fr] md:items-end md:gap-16">
             <Countdown />
             <dl className="grid grid-cols-2 gap-6 text-[0.9375rem] sm:grid-cols-3">
               <div>

@@ -33,7 +33,7 @@
 
 :root {
   --header-h: 4.5rem;
-  --section-y: clamp(5rem, 11vw, 10rem);
+  --section-y: clamp(3rem, 11vw, 10rem);
   --rule: rgba(242, 234, 216, 0.1);
   --rule-strong: rgba(242, 234, 216, 0.22);
   --brass-rule: rgba(212, 175, 95, 0.35);
@@ -173,7 +173,7 @@ body {
     width: 100%;
     background: transparent;
     border-bottom: 1px solid var(--rule-strong);
-    padding: 0.7rem 0;
+    padding: 0.55rem 0;
     font-size: 1.0625rem;
     color: var(--color-ivory);
     outline: none;

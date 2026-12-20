@@ -17,13 +17,13 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   const { party } = await searchParams;
   const open = (process.env.REGISTRATION_OPEN ?? 'true').toLowerCase() !== 'false';
   return (
-    <section className="shell relative isolate pb-[var(--section-y)] pt-[calc(var(--header-h)+clamp(3rem,7vw,6rem))]">
+    <section className="shell relative isolate pb-[var(--section-y)] pt-[calc(var(--header-h)+clamp(2rem,7vw,6rem))]">
       <HemicycleAside />
       <p className="label text-muted">
         <span className="text-brass">{EVENT.fullName}</span> · {EVENT.dateShort} · {EVENT.venue}
       </p>
-      <h1 className="mt-6 max-w-[14ch] font-display text-display">Register your delegation.</h1>
-      <p className="mt-6 max-w-[56ch] text-lede text-ivory/85">
+      <h1 className="mt-4 max-w-[14ch] font-display sm:mt-6 text-display">Register your delegation.</h1>
+      <p className="mt-5 max-w-[56ch] text-lede sm:mt-6 text-ivory/85">
         {TEAM.min}–{TEAM.max} delegates per delegation ·{' '}
         {EARLY_BIRD ? (
           <>
@@ -34,7 +34,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
         )}{' '}
         a delegate + {formatINR(PLATFORM_FEE)} platform fee ({formatINR(PER_DELEGATE_TOTAL)} total). Every delegate receives their own QR pass by email, plus a delegate kit, a hard-copy certificate and refreshments on the day.
       </p>
-      <div className="mt-16 lg:mt-20">
+      <div className="mt-10 sm:mt-16 lg:mt-20">
         {open ? (
           <RegisterForm initialParty={typeof party === 'string' ? party : ''} />
         ) : (

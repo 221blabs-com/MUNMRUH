@@ -9,8 +9,8 @@ export function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-[var(--rule)] bg-bench/70">
       <div className="tricolour opacity-80" />
-      <div className="shell grid grid-cols-[minmax(0,1fr)] gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-        <Reveal className="max-w-sm">
+      <div className="shell grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:py-16 md:gap-12 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        <Reveal className="col-span-2 max-w-sm md:col-span-1">
           <div className="flex items-center gap-4">
             <FestoraMark height={52} title="Festora" />
             <span aria-hidden className="h-10 w-px bg-[var(--rule-strong)]" />
@@ -61,7 +61,7 @@ export function Footer() {
             </li>
           </ul>
         </Reveal>
-        <Reveal delay={0.15}>
+        <Reveal delay={0.15} className="col-span-2 md:col-span-1">
           <p className="label text-brass">The sitting</p>
           <ul className="mt-4 space-y-2.5 text-[0.9375rem] text-ivory/85">
             <li>

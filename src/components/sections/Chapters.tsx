@@ -48,17 +48,17 @@ export function Chapters() {
   return (
     <section className="shell py-[var(--section-y)]">
       <SectionHead index="01" eyebrow="The order paper" title={['Everything about', 'the sitting.']} />
-      <Stats className="mt-14" />
+      <Stats className="mt-10 sm:mt-14" />
       <ul className="mt-px grid gap-px overflow-hidden bg-[var(--rule)] md:grid-cols-2">
         {NAV.map((n, i) => (
           <Reveal as="li" key={n.href} delay={(i % 2) * 0.08} className="bg-chamber">
-            <Link href={n.href} className="group relative flex h-full min-h-[16rem] flex-col justify-between overflow-hidden p-7 sm:p-10">
+            <Link href={n.href} className="group relative flex h-full min-h-[12.5rem] flex-col justify-between overflow-hidden p-6 sm:min-h-[16rem] sm:p-10">
               <span aria-hidden className="absolute inset-0 origin-bottom scale-y-0 bg-[linear-gradient(0deg,rgba(47,138,95,0.16),transparent)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100" />
               <span className="relative flex items-start justify-between gap-6">
                 <span className="font-mono text-sm text-brass">{String(i + 1).padStart(2, '0')}</span>
                 <Visual href={n.href} />
               </span>
-              <span className="relative mt-10 block">
+              <span className="relative mt-7 block sm:mt-10">
                 <span className="flex items-end justify-between gap-6">
                   <span className="font-display text-[clamp(1.9rem,3.4vw,2.75rem)] leading-none transition-colors duration-500 group-hover:text-brass-soft">{n.label}</span>
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--rule-strong)] transition-all duration-500 group-hover:border-brass group-hover:bg-brass group-hover:text-chamber">
