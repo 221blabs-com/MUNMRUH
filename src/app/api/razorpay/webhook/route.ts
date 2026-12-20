@@ -1,5 +1,5 @@
 import { getByOrderId } from '@/lib/server/registrations';
-import { verifyWebhookSignature } from '@/lib/server/razorpay';
+import { capturePayment, verifyWebhookSignature } from '@/lib/server/razorpay';
 import { fail, fulfil } from '@/lib/server/fulfil';
 import { json } from '@/lib/server/http';
 
@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 /**
  * Server-to-server safety net: confirms payments even if the buyer closes the
  * tab before the browser callback runs. Configure in Razorpay Dashboard →
- * Webhooks with events payment.captured and payment.failed.
+ * Webhooks with events payment.authorized, payment.captured and payment.failed.
  */
 export async function POST(req: Request) {
   const raw = await req.text();
@@ -27,7 +27,10 @@ export async function POST(req: Request) {
   const reg = await getByOrderId(p.order_id);
   if (!reg) return json({ ok: true, ignored: 'unknown order' });
 
-  if (evt.event === 'payment.captured' && p.amount === reg.amount.total * 100) {
+  if (evt.event === 'payment.authorized' && p.amount === reg.amount.total * 100) {
+    await capturePayment(p.id, p.amount);
+    await fulfil(reg.id, { paymentId: p.id, method: p.method ?? null });
+  } else if (evt.event === 'payment.captured' && p.amount === reg.amount.total * 100) {
     await fulfil(reg.id, { paymentId: p.id, method: p.method ?? null });
   } else if (evt.event === 'payment.failed') {
     await fail(reg.id, p.error_description || 'Payment failed');

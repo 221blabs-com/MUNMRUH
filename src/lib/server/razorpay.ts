@@ -13,7 +13,9 @@ export async function createOrder(input: { amountPaise: number; receipt: string;
   const res = await fetch(`${API}/orders`, {
     method: 'POST',
     headers: { Authorization: auth(), 'Content-Type': 'application/json' },
-    body: JSON.stringify({ amount: input.amountPaise, currency: 'INR', receipt: input.receipt, notes: input.notes }),
+    // payment_capture: 1 captures as soon as the payment is authorised, so no payment
+    // is left 'authorized' and auto-refunded, whatever the account's capture setting.
+    body: JSON.stringify({ amount: input.amountPaise, currency: 'INR', receipt: input.receipt, notes: input.notes, payment_capture: 1 }),
     cache: 'no-store',
   });
   const data = await res.json();
@@ -26,6 +28,23 @@ export async function fetchPayment(paymentId: string) {
   const data = await res.json();
   if (!res.ok) throw new Error(data?.error?.description || 'Could not fetch payment');
   return data as { id: string; order_id: string; amount: number; status: string; method?: string; email?: string; contact?: string };
+}
+
+/** Capture an authorised payment. Safe to call on one that is already captured. */
+export async function capturePayment(paymentId: string, amountPaise: number) {
+  const res = await fetch(`${API}/payments/${encodeURIComponent(paymentId)}/capture`, {
+    method: 'POST',
+    headers: { Authorization: auth(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ amount: amountPaise, currency: 'INR' }),
+    cache: 'no-store',
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    const again = await fetchPayment(paymentId);
+    if (again.status === 'captured') return again;
+    throw new Error(data?.error?.description || 'Could not capture payment');
+  }
+  return data as { id: string; status: string };
 }
 
 const safeEqual = (a: string, b: string) => {

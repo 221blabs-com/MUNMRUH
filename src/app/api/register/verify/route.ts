@@ -1,5 +1,5 @@
 import { getRegistration } from '@/lib/server/registrations';
-import { fetchPayment, verifyCheckoutSignature } from '@/lib/server/razorpay';
+import { capturePayment, fetchPayment, verifyCheckoutSignature } from '@/lib/server/razorpay';
 import { fulfil } from '@/lib/server/fulfil';
 import { handleError, json } from '@/lib/server/http';
 
@@ -19,6 +19,7 @@ export async function POST(req: Request) {
     const payment = await fetchPayment(razorpay_payment_id);
     if (payment.order_id !== reg.razorpayOrderId || payment.amount !== reg.amount.total * 100) return json({ error: 'Payment does not match this order.' }, 400);
     if (payment.status !== 'captured' && payment.status !== 'authorized') return json({ error: `Payment is ${payment.status}.` }, 400);
+    if (payment.status === 'authorized') await capturePayment(payment.id, payment.amount);
 
     await fulfil(reg.id, { paymentId: payment.id, method: payment.method ?? null });
     return json({ ok: true, registrationId: reg.id });

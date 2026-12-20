@@ -24,7 +24,7 @@ Never commit a filled-in `.env` file. Never put a secret in a `NEXT_PUBLIC_*` va
 ## 3. Supabase (database)
 
 1. Go to <https://supabase.com/dashboard> → **New project**. The **Mumbai (ap-south-1)** region is closest.
-2. Open **SQL Editor → New query**. Paste all of `supabase/schema.sql` and click **Run**.
+2. Create the tables. If the project is connected through Vercel's Supabase integration, nothing to do: every Vercel build runs `scripts/migrate.mjs`, which applies `supabase/schema.sql` using `POSTGRES_URL_NON_POOLING`. Otherwise open **SQL Editor → New query**, paste all of `supabase/schema.sql` and click **Run** (or run `npm run db:migrate` with `DATABASE_URL` set).
 3. Open **Project Settings → API** (or **Data API**).
 
 | Variable | Where to copy it from |
@@ -48,7 +48,7 @@ Set up the webhook:
 1. Open **Account & Settings → Webhooks → Add new webhook**.
 2. Set **Webhook URL** to `https://munmruh.221blabs.com/api/razorpay/webhook`.
 3. Set **Secret** to any long random string, and put the same string in `RAZORPAY_WEBHOOK_SECRET`.
-4. Under **Active events**, choose `payment.captured` and `payment.failed`.
+4. Under **Active events**, choose `payment.authorized`, `payment.captured` and `payment.failed`.
 
 Live mode needs KYC to be approved. When it is, generate live keys and a live webhook, and replace all three values.
 
