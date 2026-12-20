@@ -122,26 +122,6 @@ export const SCHOOLS = [
   { code: 'SOA', name: 'School of Agricultural Sciences' },
 ] as const;
 
-/** Suggestions only — the department field accepts free text. */
-export const DEPARTMENTS = [
-  'CSE',
-  'CSE (AI & ML)',
-  'CSE (Data Science)',
-  'CSE (Cyber Security)',
-  'CSE (IoT)',
-  'Information Technology',
-  'ECE',
-  'EEE',
-  'Mechanical',
-  'Civil',
-  'Aeronautical',
-  'BBA',
-  'MBA',
-  'B.Com',
-  'B.Sc',
-  'Pharmacy',
-  'Agriculture',
-] as const;
 
 /** What every delegate gets with the pass. Shown on the home page, register page, FAQ and emails. */
 export const INCLUSIONS = [

@@ -3,6 +3,7 @@ import { RegisterForm } from '@/components/register/RegisterForm';
 import { EVENT, TEAM } from '@/content/event';
 import { DELEGATE_FEE, EARLY_BIRD, PER_DELEGATE_TOTAL, PLATFORM_FEE, REGULAR_FEE } from '@/lib/pricing';
 import { formatINR } from '@/lib/format';
+import { HemicycleAside } from '@/components/site/PageHero';
 
 export const metadata: Metadata = {
   title: 'Register your delegation',
@@ -16,7 +17,8 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   const { party } = await searchParams;
   const open = (process.env.REGISTRATION_OPEN ?? 'true').toLowerCase() !== 'false';
   return (
-    <section className="shell pb-[var(--section-y)] pt-[calc(var(--header-h)+clamp(3rem,7vw,6rem))]">
+    <section className="shell relative isolate pb-[var(--section-y)] pt-[calc(var(--header-h)+clamp(3rem,7vw,6rem))]">
+      <HemicycleAside />
       <p className="label text-muted">
         <span className="text-brass">{EVENT.fullName}</span> · {EVENT.dateShort} · {EVENT.venue}
       </p>

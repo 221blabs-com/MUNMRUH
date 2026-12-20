@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useRouteNavigate } from '@/components/brand/RouteTransition';
 import { LazyDelegationBench } from '@/components/three/LazyScenes';
 import { EASE_OUT } from '@/lib/motion';
-import { DEPARTMENTS, PARTIES, SCHOOLS, TEAM } from '@/content/event';
+import { PARTIES, SCHOOLS, TEAM } from '@/content/event';
 import { DELEGATE_FEE, EARLY_BIRD, EARLY_BIRD_SAVING, PLATFORM_FEE, REGULAR_FEE, quote } from '@/lib/pricing';
 import { Inclusions } from '@/components/ui/Inclusions';
 import { formatINR } from '@/lib/format';
@@ -219,7 +219,7 @@ export function RegisterForm({ initialParty = '' }: { initialParty?: string }) {
                   </label>
                   <label className="block">
                     <span className={lbl}>Department</span>
-                    <input required minLength={2} maxLength={80} list="ypc-departments" className="field" value={m.department} onChange={(e) => setMember(i, 'department', e.target.value)} autoComplete="off" placeholder="CSE (AI & ML)" />
+                    <input required minLength={2} maxLength={80} className="field" value={m.department} onChange={(e) => setMember(i, 'department', e.target.value)} autoComplete="off" placeholder="CSE (AI & ML)" />
                   </label>
                   <label className="block">
                     <span className={lbl}>Mobile number</span>
@@ -235,11 +235,6 @@ export function RegisterForm({ initialParty = '' }: { initialParty?: string }) {
             ))}
             </AnimatePresence>
           </ol>
-          <datalist id="ypc-departments">
-            {DEPARTMENTS.map((d) => (
-              <option key={d} value={d} />
-            ))}
-          </datalist>
           {members.length < TEAM.max ? (
             <button type="button" onClick={addMember} className="label mt-10 inline-flex items-center gap-3 text-brass-soft hover:text-brass">
               <Plus size={12} /> Add delegate
