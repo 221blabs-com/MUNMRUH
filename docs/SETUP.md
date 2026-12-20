@@ -8,7 +8,7 @@ Never commit a filled-in `.env` file. Never put a secret in a `NEXT_PUBLIC_*` va
 
 | Variable | Value | Where it comes from |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | `https://<your-domain>` with no trailing slash | The production domain. Vercel shows it under **Settings → Domains**: either your custom domain or `<project>.vercel.app`. Pass links, QR codes and email images all use it. |
+| `NEXT_PUBLIC_SITE_URL` | `https://munmruh.221blabs.com` (no trailing slash) | The production domain. Vercel shows it under **Settings → Domains**: either your custom domain or `<project>.vercel.app`. Pass links, QR codes and email images all use it. |
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | `mrumunclub@gmail.com` | The inbox that is shown on the site. |
 
 ## 2. Pricing and registration
@@ -46,7 +46,7 @@ Never commit a filled-in `.env` file. Never put a secret in a `NEXT_PUBLIC_*` va
 Set up the webhook:
 
 1. Open **Account & Settings → Webhooks → Add new webhook**.
-2. Set **Webhook URL** to `https://<your-domain>/api/razorpay/webhook`.
+2. Set **Webhook URL** to `https://munmruh.221blabs.com/api/razorpay/webhook`.
 3. Set **Secret** to any long random string, and put the same string in `RAZORPAY_WEBHOOK_SECRET`.
 4. Under **Active events**, choose `payment.captured` and `payment.failed`.
 
@@ -77,7 +77,7 @@ These use the same variable names as the other Festora events, so you can copy t
 | `SUPPORT_EMAIL` | `mrumunclub@gmail.com` | Replies to every mail go here. |
 | `ADMIN_NOTIFY_EMAIL` | `mrumunclub@gmail.com` | Optional. Gets a copy of every paid registration. Separate several inboxes with commas. |
 
-**Verify the sending domain in Resend.** At the time of writing, `221blabs.com` shows **Failed** in Resend, which means mail from it will be rejected.
+**Check the sending domain in Resend.** `221blabs.com` must show **Verified** in the Resend account that the API key belongs to. It does in the Festora account, and a test mail from `festora@221blabs.com` was delivered. If you ever switch to a key from another account, verify the domain there:
 
 1. Open <https://resend.com/domains> → `221blabs.com`.
 2. Copy each DNS record it lists (MX and TXT for `send`, TXT for `resend._domainkey`, and the optional DMARC record) into the DNS of whoever hosts `221blabs.com`. That might be GoDaddy, Cloudflare, Hostinger or another provider.
