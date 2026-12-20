@@ -1,8 +1,8 @@
-import QRCode from 'qrcode';
 import nodemailer from 'nodemailer';
 import { optionalEnv, env, isConfigured } from './env';
 import type { Registration, Delegate } from './registrations';
 import { ticketUrl } from './tickets';
+import { brandedQrPng } from './qr';
 import { SITE_URL } from '@/lib/config';
 import { AGENDA, EVENT, INCLUSIONS, partyById } from '@/content/event';
 import { DELEGATE_FEE, PLATFORM_FEE } from '@/lib/pricing';
@@ -23,7 +23,7 @@ async function sendViaResend(to: string | string[], subject: string, html: strin
   const res = await fetch(`${process.env.RESEND_API_BASE || 'https://api.resend.com'}/emails`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${env('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: FROM(), to, subject, html, reply_to: SUPPORT_EMAIL(), attachments }),
+    body: JSON.stringify({ from: FROM(), to, subject, html, text: toText(html), reply_to: SUPPORT_EMAIL(), attachments }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 200)}`);
 }
@@ -41,6 +41,7 @@ async function sendViaSMTP(to: string | string[], subject: string, html: string,
     to,
     subject,
     html,
+    text: toText(html),
     replyTo: SUPPORT_EMAIL(),
     attachments: attachments.map((a) => ({ filename: a.filename, content: Buffer.from(a.content, 'base64'), cid: a.content_id })),
   });
@@ -61,6 +62,36 @@ async function send(to: string | string[], subject: string, html: string, attach
   await sendViaSMTP(to, subject, html, attachments);
 }
 
+/** Plain-text part for every mail, derived from the HTML (spam filters and text-only clients want one). */
+function toText(html: string) {
+  return html
+    .replace(/<head[\s\S]*?<\/head>/i, '')
+    .replace(/<div style="display:none[\s\S]*?<\/div>/i, '')
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href: string, t: string) => {
+      const label = t.replace(/<[^>]+>/g, '').trim();
+      return label && !href.startsWith('mailto:') ? `${label}: ${href}` : label;
+    })
+    .replace(/<img [^>]*alt="([^"]*)"[^>]*>/gi, (_, alt: string) => (alt.startsWith('QR pass') ? `[${alt} — attached as an image]` : ''))
+    .replace(/<(br|\/p|\/div|\/tr|\/h1|\/li)[^>]*>/gi, '\n')
+    .replace(/<li[^>]*>/gi, '- ')
+    .replace(/<\/td>/gi, '  ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&middot;/g, '·')
+    .replace(/&#8377;/g, '₹')
+    .replace(/&times;/g, '×')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&mdash;/g, '—')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 /* ---------- template ---------- */
 
 const C = { bg: '#08170f', panel: '#0f2a20', panelHi: '#143a2c', rule: '#24493b', ivory: '#f2ead8', brass: '#d4af5f', saffron: '#ec8a3f', muted: '#9bb0a5' };
@@ -76,9 +107,10 @@ function badge(text: string, tone: 'ok' | 'notice' | 'neutral') {
   <span style="font-family:${mono};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${color}">${text}</span></td></tr></table>`;
 }
 
-function layout(title: string, body: string, b?: { text: string; tone: 'ok' | 'notice' | 'neutral' }) {
+function layout(title: string, body: string, b?: { text: string; tone: 'ok' | 'notice' | 'neutral' }, preheader = '') {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title></head>
 <body style="margin:0;background:${C.bg};font-family:Helvetica,Arial,sans-serif;color:${C.ivory}">
+${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(preheader)}</div>` : ''}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bg};padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:${C.panel};border:1px solid ${C.rule}">
 <tr><td style="height:4px;line-height:4px;font-size:1px;background:${C.saffron}">&nbsp;</td></tr>
@@ -153,24 +185,34 @@ ${AGENDA.map((a) => `<tr><td style="padding:8px 0;border-bottom:1px solid ${C.ru
   );
 
 function passCard(r: Registration, m: Delegate, cid: string) {
-  return card(
-    `Delegate pass &middot; ${esc(EVENT.fullName)}`,
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-  <td style="padding-right:16px;vertical-align:top">
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.panelHi};border:1px solid ${C.brass};margin:0 0 20px">
+<tr><td style="height:3px;line-height:3px;font-size:1px;background:${C.brass}">&nbsp;</td></tr>
+<tr><td style="padding:16px 22px 12px;border-bottom:1px solid ${C.rule}">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td style="vertical-align:middle">${label('Delegate pass')}</td>
+    <td align="right" style="vertical-align:middle"><img src="${SITE_URL}/brand/festora-wordmark-brass.png" width="78" height="14" alt="Festora" style="display:inline-block;border:0"></td>
+  </tr></table>
+</td></tr>
+<tr><td align="center" style="padding:26px 22px 6px">
+  <table role="presentation" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:14px"><tr><td style="padding:12px">
+    <img src="cid:${cid}" width="208" height="208" alt="QR pass ${m.ticketId}" style="display:block;width:208px;height:208px;border:0">
+  </td></tr></table>
+  <div style="margin-top:14px;font-family:${mono};font-size:17px;letter-spacing:3px;color:${C.ivory}">${m.ticketId}</div>
+  <div style="margin-top:4px;font-size:12px;color:${C.muted}">Show this code at the registration desk &middot; one scan per delegate</div>
+</td></tr>
+<tr><td style="padding:18px 22px 4px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px dashed ${C.rule}"><tr><td style="padding-top:16px">
     <div style="font-family:${serif};font-size:22px;color:${C.ivory};margin:0 0 4px">${esc(m.name)}</div>
-    <div style="font-size:13px;color:${C.muted};margin:0 0 10px">${esc(m.rollNo)} &middot; ${esc(m.department)}</div>
-    <div style="font-size:13px;color:${C.brass};margin:0 0 10px">${esc(partyName(r.party))}</div>
-    <div style="font-family:${mono};font-size:15px;letter-spacing:2px;color:${C.ivory}">${m.ticketId}</div>
-  </td>
-  <td width="124" align="right" style="vertical-align:top"><img src="cid:${cid}" width="116" height="116" alt="QR pass ${m.ticketId}" style="display:block;background:${C.ivory};border:0"></td>
-</tr></table>
-<div style="margin-top:18px">${button(ticketUrl(m.ticketId), 'View &amp; download pass')}</div>`,
-    true,
-  );
+    <div style="font-size:13px;color:${C.muted};margin:0 0 8px">${esc(m.rollNo)} &middot; ${esc(m.department)}</div>
+    <div style="font-size:13px;color:${C.brass}">${esc(r.teamName)} &middot; ${esc(partyName(r.party))}</div>
+  </td></tr></table>
+</td></tr>
+<tr><td align="center" style="padding:18px 22px 24px">${button(ticketUrl(m.ticketId), 'Open pass online')}</td></tr>
+</table>`;
 }
 
 async function qrAttachment(m: Delegate): Promise<Attachment> {
-  const png = await QRCode.toBuffer(ticketUrl(m.ticketId), { errorCorrectionLevel: 'M', margin: 2, width: 480, color: { dark: '#08170fff', light: '#f2ead8ff' } });
+  const png = await brandedQrPng(ticketUrl(m.ticketId), 696);
   return { filename: `${m.ticketId}.png`, content: png.toString('base64'), content_id: `qr-${m.ticketId}` };
 }
 
@@ -224,6 +266,7 @@ ${notice('Included with your pass', INCLUDED)}
 <div style="height:14px;line-height:14px">&nbsp;</div>
 ${notice('Before the sitting', RULES)}`,
       { text: 'Registration confirmed', tone: 'ok' },
+      `${r.teamSize} seats confirmed for ${EVENT.dateShort} · your QR pass is inside`,
     ),
     [leaderQr],
   );
@@ -244,6 +287,7 @@ ${notice('Included with your pass', INCLUDED)}
 <div style="height:14px;line-height:14px">&nbsp;</div>
 ${notice('Before the sitting', RULES)}`,
         { text: 'Pass issued', tone: 'ok' },
+        `Your QR pass for ${EVENT.dateShort} · ${EVENT.venue}`,
       ),
       [qr],
     );
@@ -284,6 +328,7 @@ ${notice('What happens next', [
 ])}
 <div style="margin-top:20px">${button(`${SITE_URL}/register`, 'Try again')}</div>`,
       { text: 'Payment not completed', tone: 'notice' },
+      'No passes were issued. If money was debited, it is reversed automatically.',
     ),
   );
 }

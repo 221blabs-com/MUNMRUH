@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
+import { brandedQrSvg } from '@/lib/server/qr';
 import Link from 'next/link';
-import QRCode from 'qrcode';
 import { getByTicketId } from '@/lib/server/registrations';
 import { ticketUrl, verifyTicketToken } from '@/lib/server/tickets';
 import { EVENT, partyById } from '@/content/event';
@@ -40,7 +40,7 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
   }
 
   const party = partyById(reg.party);
-  const svg = await QRCode.toString(ticketUrl(ticketId), { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#071510', light: '#f2ead8' } });
+  const svg = await brandedQrSvg(ticketUrl(ticketId));
   const status = reg.status !== 'paid' ? 'Not valid' : member.checkedInAt ? 'Checked in' : 'Valid';
 
   return (
@@ -75,7 +75,7 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
             <span aria-hidden className="perf-y absolute inset-y-6 left-0 hidden text-brass/50 md:block" />
             <span aria-hidden className="perf-x absolute inset-x-6 top-0 text-brass/50 md:hidden" />
             <div className="qr-frame relative w-full max-w-[13rem]">
-              <div className="bg-ivory p-2 [&_svg]:h-auto [&_svg]:w-full" role="img" aria-label={`QR code for pass ${member.ticketId}`} dangerouslySetInnerHTML={{ __html: svg }} />
+              <div className="overflow-hidden rounded-xl bg-white p-1.5 [&_svg]:h-auto [&_svg]:w-full" role="img" aria-label={`QR code for pass ${member.ticketId}`} dangerouslySetInnerHTML={{ __html: svg }} />
               {status === 'Valid' ? <span aria-hidden className="qr-scan no-print" /> : null}
               <span aria-hidden className="qr-corner left-0 top-0 border-l-2 border-t-2" />
               <span aria-hidden className="qr-corner right-0 top-0 border-r-2 border-t-2" />
