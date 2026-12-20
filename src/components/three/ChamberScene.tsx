@@ -302,7 +302,7 @@ export function ChamberScene({ className = '' }: { className?: string }) {
     let nextRise = 0;
     let raf = 0;
 
-    // establishing shot: swoop in once the Festora intro / curtain has cleared
+    // establishing shot: swoop in once the Festora intro has cleared
     const swoopStart = entranceDelay();
     // "Call a division": the House stands in a wave from left to right, then sits
     const yaws = occupied.map((idx) => seats[idx].yaw);

@@ -1,6 +1,6 @@
 /**
  * Shared timing so entrances never play hidden behind the Festora intro or the
- * route curtain. Read once, when a component mounts (client only).
+ * page cut. Read once, when a component mounts (client only).
  */
 type FestoraWindow = Window & { __festoraIntroDone?: boolean; __festoraNavAt?: number; __festoraNavigated?: boolean };
 

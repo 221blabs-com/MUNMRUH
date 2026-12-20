@@ -4,7 +4,7 @@ import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring
 import { useEffect, useRef, useState } from 'react';
 import { entranceDelay, EASE_OUT } from '@/lib/motion';
 
-/** Extra delay so entrances play after the intro / route curtain, read once per mount. */
+/** Extra delay so entrances play after the intro or a page cut, read once per mount. */
 function useEntranceDelay() {
   const [d] = useState(entranceDelay);
   return d;
