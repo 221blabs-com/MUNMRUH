@@ -43,7 +43,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
         <span style={{ color: party?.color }}>{party?.name ?? reg.party}</span>.
       </p>
 
-      <div className="mt-14 grid gap-12 lg:grid-cols-12">
+      <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <p className="label text-muted">Delegate passes</p>
           <ul className="mt-5 border-t border-[var(--rule-strong)]">

@@ -4,6 +4,8 @@ import { LazyChamber } from '@/components/three/LazyScenes';
 import { MaskedLines, Reveal } from '@/components/ui/Reveal';
 import { ArrowDown, ArrowRight } from '@/components/ui/Icons';
 import { Countdown } from './Countdown';
+import { DELEGATE_FEE, EARLY_BIRD, REGULAR_FEE } from '@/lib/pricing';
+import { formatINR } from '@/lib/format';
 
 export function Hero() {
   return (
@@ -43,6 +45,15 @@ export function Hero() {
               Order of business <ArrowDown size={13} />
             </Link>
           </div>
+          <p className="mt-5 text-[0.9375rem] text-ivory/80">
+            {EARLY_BIRD ? (
+              <>
+                <span className="label mr-2 bg-saffron px-2 py-0.5 text-chamber">Early bird</span>
+                <strong className="font-semibold text-ivory">{formatINR(DELEGATE_FEE)}</strong> <s className="text-muted">{formatINR(REGULAR_FEE)}</s> a delegate ·{' '}
+              </>
+            ) : null}
+            Delegate kit · Hard-copy certificate · Refreshments
+          </p>
         </Reveal>
 
         <Reveal delay={0.45}>

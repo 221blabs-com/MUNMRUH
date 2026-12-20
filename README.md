@@ -28,7 +28,7 @@ npm run dev
 2. **Razorpay**: put the key ID and secret in `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Add a webhook pointing to `https://<your-domain>/api/razorpay/webhook` with the events `payment.captured` and `payment.failed`, and put its secret in `RAZORPAY_WEBHOOK_SECRET`.
 3. **Mail**: set `RESEND_API_KEY` and a verified `MAIL_FROM`. If you don't use Resend, fill in the `SMTP_*` variables instead (Brevo or Gmail app password).
 4. **Secrets**: generate `TICKET_SIGNING_SECRET` and `ADMIN_SESSION_SECRET` with `openssl rand -hex 32`, and set `ADMIN_USERNAME` and `ADMIN_PASSWORD`.
-5. **Pricing and capacity**: `NEXT_PUBLIC_DELEGATE_FEE`, `NEXT_PUBLIC_PLATFORM_FEE` and `MAX_DELEGATES`. Setting `REGISTRATION_OPEN=false` closes the form.
+5. **Pricing and capacity**: `NEXT_PUBLIC_DELEGATE_FEE` (₹149 early bird; set to 200 when early bird ends), `NEXT_PUBLIC_REGULAR_FEE` (₹200, shown struck through while early bird runs), `NEXT_PUBLIC_PLATFORM_FEE` and `MAX_DELEGATES`. Setting `REGISTRATION_OPEN=false` closes the form.
 
 ## Deploy (Vercel)
 

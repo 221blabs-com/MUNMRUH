@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { DEPARTMENTS, PARTIES, SCHOOLS, TEAM } from '@/content/event';
-import { DELEGATE_FEE, PLATFORM_FEE, quote } from '@/lib/pricing';
+import { DELEGATE_FEE, EARLY_BIRD, EARLY_BIRD_SAVING, PLATFORM_FEE, REGULAR_FEE, quote } from '@/lib/pricing';
+import { Inclusions } from '@/components/ui/Inclusions';
 import { formatINR } from '@/lib/format';
 import { ArrowRight, Plus } from '@/components/ui/Icons';
 
@@ -108,7 +109,7 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-14 lg:grid-cols-12">
+    <form onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-12">
       <div className="space-y-16 lg:col-span-7">
         {/* Delegation */}
         <fieldset>
@@ -240,6 +241,12 @@ export function RegisterForm() {
               <div className="flex justify-between gap-4">
                 <dt className="text-muted">
                   Passes · {q.size} × {formatINR(DELEGATE_FEE)}
+                  {EARLY_BIRD ? (
+                    <>
+                      {' '}
+                      <s className="opacity-70">{formatINR(REGULAR_FEE)}</s>
+                    </>
+                  ) : null}
                 </dt>
                 <dd className="tabular">{formatINR(q.tickets)}</dd>
               </div>
@@ -253,6 +260,16 @@ export function RegisterForm() {
             <div className="mt-6 flex items-end justify-between border-t border-[var(--rule-strong)] pt-5">
               <span className="label text-muted">Total</span>
               <span className="font-display text-5xl leading-none tabular">{formatINR(q.total)}</span>
+            </div>
+            {EARLY_BIRD ? (
+              <p className="mt-3 text-right text-[0.875rem] text-saffron">
+                Early bird · you save {formatINR(EARLY_BIRD_SAVING * q.size)}
+              </p>
+            ) : null}
+
+            <div className="mt-7 border-t border-[var(--rule)] pt-5">
+              <p className="label mb-4 text-muted">Included for every delegate</p>
+              <Inclusions variant="compact" />
             </div>
 
             <label className="mt-7 flex items-start gap-3 text-[0.875rem] leading-relaxed text-ivory/90">

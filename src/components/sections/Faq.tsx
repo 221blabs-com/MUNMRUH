@@ -7,7 +7,7 @@ export function Faq() {
     <section id="faq" className="border-t border-[var(--rule)] bg-bench/50 py-[var(--section-y)]">
       <div className="shell">
         <SectionHead index="06" eyebrow="Questions" title={['Points of', 'information.']} />
-        <div className="mt-14 grid lg:grid-cols-12">
+        <div className="mt-14 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-12">
           <div className="lg:col-span-9 lg:col-start-4">
             {FAQ.map((f, i) => (
               <Reveal key={f.q} delay={i * 0.03}>

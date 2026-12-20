@@ -17,7 +17,7 @@ export function Brief() {
         ))}
       </div>
 
-      <div className="mt-20 grid items-center gap-12 lg:grid-cols-12">
+      <div className="mt-20 grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-12">
         <Reveal className="lg:col-span-5">
           <figure className="relative mx-auto max-w-md rotate-[-1.5deg] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)]">
             <Image src="/mun/poster.webp" alt="Youth Policy Conclave official poster — 22 December 2026, 09:00 AM to 04:00 PM, Auditorium, 7th Block, Malla Reddy University" width={1145} height={1373} className="h-auto w-full" sizes="(min-width: 1024px) 30vw, 90vw" />

@@ -2,7 +2,7 @@ import { MaskedLines, Reveal } from '@/components/ui/Reveal';
 
 export function SectionHead({ index, eyebrow, title, lede }: { index: string; eyebrow: string; title: React.ReactNode[]; lede?: string }) {
   return (
-    <div className="grid gap-8 lg:grid-cols-12">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-12">
       <Reveal className="lg:col-span-3">
         <p className="label text-brass">
           <span className="text-muted">{index} /</span> {eyebrow}

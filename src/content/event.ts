@@ -142,3 +142,10 @@ export const DEPARTMENTS = [
   'Pharmacy',
   'Agriculture',
 ] as const;
+
+/** What every delegate gets with the pass. Shown on the home page, register page, FAQ and emails. */
+export const INCLUSIONS = [
+  { key: 'kit', title: 'Delegate kit', detail: 'Handed out at the registration desk with your bench allocation.' },
+  { key: 'certificate', title: 'Hard-copy certificate', detail: 'A printed certificate of participation, presented at the valedictory session.' },
+  { key: 'refreshments', title: 'Refreshments', detail: 'Served through the day of the sitting.' },
+] as const;

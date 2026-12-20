@@ -26,7 +26,7 @@ export function Sdgs() {
         ))}
       </div>
 
-      <div className="mt-24 grid gap-10 lg:grid-cols-12">
+      <div className="mt-24 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12">
         <Reveal className="lg:col-span-3">
           <p className="label text-brass">What delegates leave with</p>
         </Reveal>

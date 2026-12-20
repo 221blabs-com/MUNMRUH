@@ -4,7 +4,7 @@ import { optionalEnv, env, isConfigured } from './env';
 import type { Registration, Delegate } from './registrations';
 import { ticketUrl } from './tickets';
 import { SITE_URL } from '@/lib/config';
-import { AGENDA, EVENT, partyById } from '@/content/event';
+import { AGENDA, EVENT, INCLUSIONS, partyById } from '@/content/event';
 import { DELEGATE_FEE, PLATFORM_FEE } from '@/lib/pricing';
 
 /**
@@ -191,6 +191,8 @@ function roster(r: Registration, admin = false) {
   return card(`Delegation &middot; ${esc(r.teamName)} (${r.teamSize})`, `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>`);
 }
 
+const INCLUDED = INCLUSIONS.map((i) => `<strong>${i.title}</strong> — ${i.detail}`);
+
 const RULES = [
   'Report to the Auditorium, 7th Block by 09:00 AM with this QR pass and your university ID.',
   'Bench allocation (Treasury / Opposition / Ministries) is announced at the registration desk.',
@@ -213,6 +215,8 @@ ${eventCard()}
 ${card('Receipt', receipt(r))}
 ${roster(r)}
 ${agendaCard()}
+${notice('Included with your pass', INCLUDED)}
+<div style="height:14px;line-height:14px">&nbsp;</div>
 ${notice('Before the sitting', RULES)}`,
       { text: 'Registration confirmed', tone: 'ok' },
     ),
@@ -231,6 +235,8 @@ ${p(`${esc(leader.name)} registered you with the delegation <strong>${esc(r.team
 ${passCard(r, m, qr.content_id!)}
 ${eventCard()}
 ${agendaCard()}
+${notice('Included with your pass', INCLUDED)}
+<div style="height:14px;line-height:14px">&nbsp;</div>
 ${notice('Before the sitting', RULES)}`,
         { text: 'Pass issued', tone: 'ok' },
       ),

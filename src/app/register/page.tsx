@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { RegisterForm } from '@/components/register/RegisterForm';
 import { EVENT, TEAM } from '@/content/event';
-import { DELEGATE_FEE, PER_DELEGATE_TOTAL, PLATFORM_FEE } from '@/lib/pricing';
+import { DELEGATE_FEE, EARLY_BIRD, PER_DELEGATE_TOTAL, PLATFORM_FEE, REGULAR_FEE } from '@/lib/pricing';
 import { formatINR } from '@/lib/format';
 
 export const metadata: Metadata = {
   title: 'Register your delegation',
-  description: `Register a delegation of ${TEAM.min}–${TEAM.max} for ${EVENT.fullName}. ${formatINR(DELEGATE_FEE)} per delegate + ${formatINR(PLATFORM_FEE)} platform fee.`,
+  description: `Register a delegation of ${TEAM.min}–${TEAM.max} for ${EVENT.fullName}. ${EARLY_BIRD ? 'Early bird ' : ''}${formatINR(DELEGATE_FEE)} per delegate + ${formatINR(PLATFORM_FEE)} platform fee. Delegate kit, hard-copy certificate and refreshments included.`,
   alternates: { canonical: '/register' },
 };
 
@@ -21,7 +21,15 @@ export default function RegisterPage() {
       </p>
       <h1 className="mt-6 max-w-[14ch] font-display text-display">Register your delegation.</h1>
       <p className="mt-6 max-w-[56ch] text-lede text-ivory/85">
-        {TEAM.min}–{TEAM.max} delegates per delegation · {formatINR(PER_DELEGATE_TOTAL)} a delegate ({formatINR(DELEGATE_FEE)} + {formatINR(PLATFORM_FEE)} platform fee). Every delegate receives their own QR pass by email.
+        {TEAM.min}–{TEAM.max} delegates per delegation ·{' '}
+        {EARLY_BIRD ? (
+          <>
+            <span className="text-saffron">early bird</span> {formatINR(DELEGATE_FEE)} <s className="text-muted">{formatINR(REGULAR_FEE)}</s>
+          </>
+        ) : (
+          formatINR(DELEGATE_FEE)
+        )}{' '}
+        a delegate + {formatINR(PLATFORM_FEE)} platform fee ({formatINR(PER_DELEGATE_TOTAL)} total). Every delegate receives their own QR pass by email, plus a delegate kit, a hard-copy certificate and refreshments on the day.
       </p>
       <div className="mt-16 lg:mt-20">
         {open ? (

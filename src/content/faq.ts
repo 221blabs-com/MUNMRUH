@@ -1,11 +1,15 @@
 import { EVENT, TEAM } from './event';
 import { formatINR } from '@/lib/format';
-import { PER_DELEGATE_TOTAL } from '@/lib/pricing';
+import { DELEGATE_FEE, EARLY_BIRD, PER_DELEGATE_TOTAL, PLATFORM_FEE, REGULAR_FEE } from '@/lib/pricing';
 
 export const FAQ = [
   {
     q: 'Who can take part?',
     a: `Students from every school and department of ${EVENT.campus}. The House seats ${EVENT.capacity} delegates; registration closes when the House is full.`,
+  },
+  {
+    q: 'What do I get with the pass?',
+    a: 'Every delegate gets a delegate kit, a hard-copy certificate of participation, and refreshments through the day — along with a seat for the full sitting and a personal QR pass.',
   },
   {
     q: 'How big is a delegation?',
@@ -21,7 +25,7 @@ export const FAQ = [
   },
   {
     q: 'What does it cost?',
-    a: `${formatINR(PER_DELEGATE_TOTAL)} per delegate, paid online through Razorpay (UPI, cards, netbanking). Every delegate gets a personal QR pass by email.`,
+    a: `${EARLY_BIRD ? `Early bird: ${formatINR(DELEGATE_FEE)} per delegate (regular ${formatINR(REGULAR_FEE)}) + ${formatINR(PLATFORM_FEE)} platform fee, so ${formatINR(PER_DELEGATE_TOTAL)} in all` : `${formatINR(PER_DELEGATE_TOTAL)} per delegate`}, paid online through Razorpay (UPI, cards, netbanking). Every delegate gets a personal QR pass by email.`,
   },
   {
     q: 'What should I bring on the day?',
@@ -29,7 +33,7 @@ export const FAQ = [
   },
   {
     q: 'Will I get attendance and a certificate?',
-    a: 'The Club has requested duty leave for all registered delegates. Certificates and the Best Parliamentarian awards are presented at the valedictory session.',
+    a: 'The Club has requested duty leave for all registered delegates. Every delegate receives a hard-copy certificate of participation, presented with the Best Parliamentarian awards at the valedictory session.',
   },
   {
     q: 'Can I get a refund or transfer my pass?',

@@ -219,8 +219,8 @@ export function HouseMap() {
   const capacity = data?.capacity ?? EVENT.capacity;
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_20rem] lg:items-center">
-      <div ref={mount} className="relative aspect-[16/10] w-full min-h-[18rem]" />
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-center">
+      <div ref={mount} className="relative aspect-[16/10] w-full min-w-0 min-h-[18rem] overflow-hidden [&_canvas]:!w-full" />
       <div>
         <div className="flex items-end justify-between border-b border-[var(--rule-strong)] pb-4">
           <div>
