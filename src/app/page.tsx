@@ -22,7 +22,7 @@ export default function Home() {
       { '@type': 'Organization', name: EVENT.host, email: EVENT.email },
     ],
     offers: { '@type': 'Offer', price: DELEGATE_FEE + PLATFORM_FEE, priceCurrency: 'INR', url: `${SITE_URL}/register`, availability: 'https://schema.org/InStock' },
-    image: `${SITE_URL}/mun/poster.jpg`,
+    image: `${SITE_URL}/mun/poster-24-dec.jpg`,
     url: SITE_URL,
   };
   return (

@@ -131,7 +131,7 @@ export function HouseMap() {
         let rise = 0;
         let sc = 1;
         if (!reduce) {
-          const t = bornAt < 0 ? 0 : Math.min(1, Math.max(0, (clock.getElapsedTime() - bornAt - 0.15 - (1 - st.a / Math.PI) * 0.9 - st.row * 0.05) / 0.7));
+          const t = bornAt < 0 ? 0 : Math.min(1, Math.max(0, (clock.getElapsedTime() - bornAt - 0.05 - (1 - st.a / Math.PI) * 0.5 - st.row * 0.03) / 0.45));
           const e = 1 - Math.pow(1 - t, 3);
           rise = (1 - e) * -1.6;
           sc = 0.001 + e * 0.999;

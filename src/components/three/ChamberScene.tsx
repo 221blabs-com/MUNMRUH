@@ -347,7 +347,7 @@ export function ChamberScene({ className = '' }: { className?: string }) {
       pointer.sy += (pointer.y - pointer.sy) * 0.04;
       const scroll = Math.min(1, window.scrollY / Math.max(1, el.clientHeight));
       const orbit = Math.sin(t * 0.07) * 0.22 + pointer.sx * 0.18;
-      const sw = Math.min(1, Math.max(0, (t - swoopStart) / 3.2));
+      const sw = Math.min(1, Math.max(0, (t - swoopStart) / 2.2));
       const swoop = 1 - Math.pow(1 - sw, 4);
       const dist = 25 - scroll * 6 + (1 - swoop) * 16;
       camera.position.set(Math.sin(orbit + (1 - swoop) * 0.6) * dist, 9.5 + pointer.sy * -1.2 + scroll * 3 + (1 - swoop) * 9, CENTER.z + Math.cos(orbit + (1 - swoop) * 0.6) * dist - 2);

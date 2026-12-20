@@ -4,6 +4,11 @@ import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring
 import { useEffect, useRef, useState } from 'react';
 import { entranceDelay, EASE_OUT } from '@/lib/motion';
 
+/** Callers' delays are authored as relative steps; they play at this fraction so pages fill in quickly. */
+const PACE = 0.5;
+/** Start entrances as soon as an element peeks into view, not after it is well inside. */
+const VIEW = { once: true, margin: '0px 0px -24px 0px' } as const;
+
 /** Extra delay so entrances play after the intro or a page cut, read once per mount. */
 function useEntranceDelay() {
   const [d] = useState(entranceDelay);
@@ -13,7 +18,7 @@ function useEntranceDelay() {
 type Props = HTMLMotionProps<'div'> & { delay?: number; y?: number; x?: number; scale?: number; blur?: boolean; as?: 'div' | 'li' | 'p' | 'span' | 'section' | 'article' };
 
 /** One consistent entrance: rise + fade (optionally slide / scale / un-blur), expo-out, once in view. */
-export function Reveal({ delay = 0, y = 28, x = 0, scale = 1, blur = false, as = 'div', children, ...rest }: Props) {
+export function Reveal({ delay = 0, y = 18, x = 0, scale = 1, blur = false, as = 'div', children, ...rest }: Props) {
   const reduce = useReducedMotion();
   const extra = useEntranceDelay();
   const Comp = motion[as] as typeof motion.div;
@@ -24,8 +29,8 @@ export function Reveal({ delay = 0, y = 28, x = 0, scale = 1, blur = false, as =
     <Comp
       initial={hidden}
       whileInView={shown}
-      viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-      transition={{ duration: reduce ? 0.2 : 1.05, ease: EASE_OUT, delay: delay + extra }}
+      viewport={VIEW}
+      transition={{ duration: reduce ? 0.2 : 0.6, ease: EASE_OUT, delay: delay * PACE + extra }}
       {...rest}
     >
       {children}
@@ -45,8 +50,8 @@ export function MaskedLines({ lines, className = '', lineClassName = '', delay =
             className={`block ${lineClassName}`}
             initial={{ y: '105%', rotate: 2 }}
             whileInView={{ y: '0%', rotate: 0 }}
-            viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-            transition={{ duration: reduce ? 0.2 : 1.2, ease: EASE_OUT, delay: delay + extra + i * 0.09 }}
+            viewport={VIEW}
+            transition={{ duration: reduce ? 0.2 : 0.7, ease: EASE_OUT, delay: delay * PACE + extra + i * 0.06 }}
           >
             {line}
           </motion.span>
@@ -57,9 +62,9 @@ export function MaskedLines({ lines, className = '', lineClassName = '', delay =
 }
 
 /** Counts up to a number once in view. Non-numeric values render as-is. */
-export function CountUp({ value, className = '', duration = 1.6 }: { value: string | number; className?: string; duration?: number }) {
+export function CountUp({ value, className = '', duration = 1 }: { value: string | number; className?: string; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
+  const inView = useInView(ref, VIEW);
   const reduce = useReducedMotion();
   const extra = useEntranceDelay();
   const str = String(value);
@@ -124,7 +129,7 @@ export function LineDraw({ className = '', delay = 0 }: { className?: string; de
       initial={{ scaleX: 0 }}
       whileInView={{ scaleX: 1 }}
       viewport={{ once: true }}
-      transition={{ duration: 1.3, ease: EASE_OUT, delay: delay + extra }}
+      transition={{ duration: 0.7, ease: EASE_OUT, delay: delay * PACE + extra }}
     />
   );
 }

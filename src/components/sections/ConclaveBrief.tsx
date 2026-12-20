@@ -12,7 +12,7 @@ export function ConclaveBrief() {
         <Reveal className="lg:col-span-5" scale={0.94}>
           <PosterTilt>
             <Image
-              src="/mun/poster.webp"
+              src="/mun/poster-24-dec.webp"
               alt="Youth Policy Conclave official poster, Auditorium, 7th Block, Malla Reddy University"
               width={1145}
               height={1373}

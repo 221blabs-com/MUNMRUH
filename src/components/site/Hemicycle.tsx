@@ -37,7 +37,7 @@ export function Hemicycle({ className = '', accent = '#d4af5f' }: { className?: 
             strokeWidth={1}
             initial={{ pathLength: 0 }}
             animate={{ pathLength: 1 }}
-            transition={{ duration: reduce ? 0 : 1.6, ease: [0.65, 0, 0.35, 1], delay: extra + r * 0.06 }}
+            transition={{ duration: reduce ? 0 : 0.9, ease: [0.65, 0, 0.35, 1], delay: extra + r * 0.03 }}
           />
         );
       })}
@@ -50,11 +50,11 @@ export function Hemicycle({ className = '', accent = '#d4af5f' }: { className?: 
           fill={s.k < 0.18 || s.k > 0.82 ? '#2f8a5f' : s.k > 0.44 && s.k < 0.56 ? accent : 'rgba(242,234,216,0.35)'}
           initial={{ opacity: 0, scale: 0 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: reduce ? 0 : 0.5, ease: [0.16, 1, 0.3, 1], delay: extra + 0.6 + s.k * 0.9 + s.row * 0.05 }}
+          transition={{ duration: reduce ? 0 : 0.35, ease: [0.16, 1, 0.3, 1], delay: extra + 0.2 + s.k * 0.45 + s.row * 0.03 }}
           style={{ transformOrigin: `${s.x}px ${s.y}px` }}
         />
       ))}
-      <motion.rect x={282} y={284} width={36} height={14} rx={2} fill={accent} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : extra + 0.4, duration: reduce ? 0 : 0.8 }} />
+      <motion.rect x={282} y={284} width={36} height={14} rx={2} fill={accent} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : extra + 0.15, duration: reduce ? 0 : 0.5 }} />
     </svg>
   );
 }

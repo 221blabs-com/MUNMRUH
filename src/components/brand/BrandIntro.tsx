@@ -8,7 +8,7 @@ import { markIntroDone } from '@/lib/motion';
 
 export const INTRO_KEY = 'festora-intro';
 /** How long the full intro holds before it lifts (keep in sync with globals.css). */
-export const INTRO_MS = 2600;
+export const INTRO_MS = 1700;
 
 /**
  * Festora intro: the mark draws itself in brass, fills in conclave green,
@@ -27,7 +27,7 @@ export function BrandIntro() {
       markIntroDone();
       setGone(true);
       window.dispatchEvent(new Event('festora:intro-done'));
-    }, seen ? 0 : INTRO_MS + 900);
+    }, seen ? 0 : INTRO_MS + 700);
     return () => window.clearTimeout(id);
   }, []);
 

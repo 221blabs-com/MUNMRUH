@@ -10,7 +10,7 @@ export function entranceDelay(): number {
   if (typeof window === 'undefined') return 0;
   const w = window as FestoraWindow;
   const introPlaying = document.documentElement.dataset.intro !== 'seen' && !w.__festoraIntroDone;
-  if (introPlaying) return 2.75;
+  if (introPlaying) return 1.6;
   if (w.__festoraNavAt) {
     const since = (performance.now() - w.__festoraNavAt) / 1000;
     if (since < 0.3) return 0.3 - since;
