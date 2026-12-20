@@ -273,3 +273,239 @@ body {
     background: #fff !important;
   }
 }
+
+/* ── Festora wordmark (mask so it can be any colour) ───────────────────────── */
+.festora-wordmark {
+  -webkit-mask: url('/brand/festora-wordmark.png') center / contain no-repeat;
+  mask: url('/brand/festora-wordmark.png') center / contain no-repeat;
+}
+
+/* ── Festora intro ─────────────────────────────────────────────────────────── */
+.brand-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(60% 50% at 50% 45%, rgba(47, 138, 95, 0.28), transparent 70%),
+    var(--color-chamber);
+  animation: intro-lift 0.9s cubic-bezier(0.76, 0, 0.24, 1) 2.6s forwards;
+}
+html[data-intro='seen'] .brand-intro {
+  display: none;
+}
+.brand-intro__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: intro-inner-out 0.6s ease 2.45s forwards;
+}
+.brand-intro__mark {
+  width: clamp(76px, 14vw, 112px);
+  height: auto;
+  overflow: visible;
+}
+.brand-intro__mark path {
+  fill: var(--fill);
+  fill-opacity: 0;
+  stroke: var(--color-brass);
+  stroke-width: 6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.brand-intro__p1 {
+  animation:
+    intro-draw 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.15s forwards,
+    intro-fill 0.6s ease 1.15s forwards;
+}
+.brand-intro__p2 {
+  animation:
+    intro-draw 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.35s forwards,
+    intro-fill 0.6s ease 1.3s forwards;
+}
+.brand-intro__word {
+  margin-top: 1.6rem;
+  clip-path: inset(0 100% 0 0);
+  animation: intro-wipe 0.9s cubic-bezier(0.16, 1, 0.3, 1) 1.35s forwards;
+}
+.brand-intro__bar {
+  margin-top: 1.4rem;
+  height: 2px;
+  width: 9rem;
+  background: linear-gradient(90deg, transparent, var(--color-jade), var(--color-brass), transparent);
+  transform: scaleX(0);
+  animation: intro-bar 2.2s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards;
+}
+.brand-intro__presents {
+  margin-top: 1.1rem;
+  color: var(--color-muted);
+  opacity: 0;
+  animation: intro-fade 0.6s ease 1.7s forwards;
+}
+@keyframes intro-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes intro-fill {
+  to {
+    fill-opacity: 1;
+    stroke-opacity: 0;
+  }
+}
+@keyframes intro-wipe {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes intro-bar {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes intro-fade {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes intro-inner-out {
+  to {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.98);
+  }
+}
+@keyframes intro-lift {
+  to {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+  }
+}
+
+/* ── Route curtain ─────────────────────────────────────────────────────────── */
+.route-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  pointer-events: none;
+}
+.route-curtain__panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(70% 55% at 50% 50%, rgba(47, 138, 95, 0.22), transparent 70%),
+    var(--color-bench);
+  transform: translateY(101%);
+  will-change: transform;
+}
+.route-curtain__panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-saffron) 0 33.33%, var(--color-ivory) 33.33% 66.66%, var(--color-jade) 66.66% 100%);
+}
+.route-curtain[data-phase='cover'] {
+  pointer-events: auto;
+}
+.route-curtain[data-phase='cover'] .route-curtain__panel {
+  transform: translateY(0);
+  transition: transform 0.55s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.route-curtain[data-phase='reveal'] .route-curtain__panel {
+  transform: translateY(-101%);
+  transition: transform 0.7s cubic-bezier(0.76, 0, 0.24, 1) 0.08s;
+}
+.route-curtain__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.route-curtain[data-phase='cover'] .route-curtain__content {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.2s;
+}
+.route-curtain__pulse {
+  animation: curtain-pulse 1.4s ease-in-out infinite;
+}
+@keyframes curtain-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 rgba(61, 166, 114, 0));
+  }
+  50% {
+    transform: scale(1.06);
+    filter: drop-shadow(0 0 18px rgba(61, 166, 114, 0.45));
+  }
+}
+
+/* Inline loader (loading.tsx and in-page waits) */
+.festora-loader__ring {
+  animation: loader-spin 1.6s linear infinite;
+  transform-origin: center;
+}
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-intro {
+    animation-delay: 0.5s !important;
+  }
+  .brand-intro__inner {
+    animation-delay: 0.4s !important;
+  }
+  .brand-intro__mark path {
+    fill-opacity: 1;
+    stroke-opacity: 0;
+  }
+  .brand-intro__word {
+    clip-path: none;
+  }
+  .brand-intro__presents {
+    opacity: 1;
+  }
+}
+
+/* ---------- QR pass: corner brackets + scanning beam ---------- */
+.qr-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -6px;
+  border-color: var(--color-brass);
+  pointer-events: none;
+}
+.qr-scan {
+  position: absolute;
+  inset-inline: 4px;
+  top: 6px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(61, 166, 114, 0.95), transparent);
+  box-shadow: 0 0 14px 2px rgba(61, 166, 114, 0.55);
+  animation: qr-scan 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  pointer-events: none;
+}
+@keyframes qr-scan {
+  to {
+    top: calc(100% - 8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qr-scan {
+    animation: none;
+    display: none;
+  }
+}

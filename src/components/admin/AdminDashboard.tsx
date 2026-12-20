@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ConclaveLockup } from '@/components/ui/Logos';
+import { FestoraMark } from '@/components/brand/Festora';
 import { QrScanner } from '@/components/admin/QrScanner';
 import { PARTIES, partyById } from '@/content/event';
 import { formatINR } from '@/lib/format';
@@ -136,7 +137,9 @@ export function AdminDashboard({ username }: { username: string }) {
         <div className="shell flex h-16 items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <ConclaveLockup size={32} />
-            <span className="label hidden text-muted md:inline">· Secretariat admin</span>
+            <span className="label hidden items-center gap-2 text-muted lg:inline-flex">
+              <FestoraMark height={14} /> Festora Console
+            </span>
           </div>
           <div className="flex items-center gap-5">
             <span className="label hidden text-muted md:inline">{username}</span>

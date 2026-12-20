@@ -12,7 +12,8 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default function RegisterPage() {
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ party?: string }> }) {
+  const { party } = await searchParams;
   const open = (process.env.REGISTRATION_OPEN ?? 'true').toLowerCase() !== 'false';
   return (
     <section className="shell pb-[var(--section-y)] pt-[calc(var(--header-h)+clamp(3rem,7vw,6rem))]">
@@ -33,7 +34,7 @@ export default function RegisterPage() {
       </p>
       <div className="mt-16 lg:mt-20">
         {open ? (
-          <RegisterForm />
+          <RegisterForm initialParty={typeof party === 'string' ? party : ''} />
         ) : (
           <div className="panel max-w-xl p-8">
             <p className="label text-saffron">Registration closed</p>

@@ -1,10 +1,14 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import QRCode from 'qrcode';
 import { getByTicketId } from '@/lib/server/registrations';
 import { ticketUrl, verifyTicketToken } from '@/lib/server/tickets';
 import { EVENT, partyById } from '@/content/event';
 import { TICKET_RE } from '@/lib/config';
 import { MunSeal } from '@/components/ui/Logos';
+import { FestoraLockup, FestoraMark } from '@/components/brand/Festora';
+import { PageShell } from '@/components/ui/PageShell';
+import { Reveal } from '@/components/ui/Reveal';
 import { PrintButton } from '@/components/ui/PrintButton';
 
 export const metadata: Metadata = { title: 'Your delegate pass', robots: { index: false } };
@@ -26,11 +30,12 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
 
   if (!reg || !member) {
     return (
-      <section className="shell min-h-[80svh] pt-[calc(var(--header-h)+6rem)]">
-        <p className="label text-saffron">Delegate pass</p>
-        <h1 className="mt-6 max-w-[14ch] font-display text-headline">This pass link isn’t valid.</h1>
-        <p className="mt-6 max-w-[48ch] text-muted">Open the link from your pass email, or request it again from “Find my pass”.</p>
-      </section>
+      <PageShell eyebrow="Delegate pass" title="This pass link isn’t valid." tone="saffron">
+        <p className="max-w-[48ch] text-muted">Open the link from your pass email, or request it again from “Find my pass”.</p>
+        <Link href="/ticket/find" className="btn-brass mt-8">
+          Find my pass
+        </Link>
+      </PageShell>
     );
   }
 
@@ -40,12 +45,14 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
 
   return (
     <section className="shell min-h-[90svh] pb-24 pt-[calc(var(--header-h)+clamp(2rem,6vw,5rem))]">
-      <article className="panel panel-brass mx-auto max-w-3xl overflow-hidden print:border-black print:text-black">
+      <Reveal as="article" scale={0.96} blur className="panel panel-brass mx-auto max-w-3xl overflow-hidden print:border-black print:text-black">
         <div className="tricolour" />
         <div className="grid md:grid-cols-[1fr_16rem]">
           <div className="p-8 md:p-10">
             <div className="flex items-center gap-4">
-              <MunSeal size={48} />
+              <FestoraMark height={40} />
+              <span aria-hidden className="h-9 w-px bg-[var(--rule-strong)]" />
+              <MunSeal size={44} />
               <div>
                 <p className="label text-brass">Admit one · Delegate</p>
                 <p className="label mt-1 text-muted">{EVENT.hostShort}</p>
@@ -67,11 +74,25 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
           <div className="relative flex flex-col items-center justify-center gap-4 p-8">
             <span aria-hidden className="perf-y absolute inset-y-6 left-0 hidden text-brass/50 md:block" />
             <span aria-hidden className="perf-x absolute inset-x-6 top-0 text-brass/50 md:hidden" />
-            <div className="w-full max-w-[13rem] bg-ivory p-2 [&_svg]:h-auto [&_svg]:w-full" role="img" aria-label={`QR code for pass ${member.ticketId}`} dangerouslySetInnerHTML={{ __html: svg }} />
-            <p className={`label ${status === 'Valid' ? 'text-brass-soft' : 'text-saffron'}`}>{status}</p>
+            <div className="qr-frame relative w-full max-w-[13rem]">
+              <div className="bg-ivory p-2 [&_svg]:h-auto [&_svg]:w-full" role="img" aria-label={`QR code for pass ${member.ticketId}`} dangerouslySetInnerHTML={{ __html: svg }} />
+              {status === 'Valid' ? <span aria-hidden className="qr-scan no-print" /> : null}
+              <span aria-hidden className="qr-corner left-0 top-0 border-l-2 border-t-2" />
+              <span aria-hidden className="qr-corner right-0 top-0 border-r-2 border-t-2" />
+              <span aria-hidden className="qr-corner bottom-0 left-0 border-b-2 border-l-2" />
+              <span aria-hidden className="qr-corner bottom-0 right-0 border-b-2 border-r-2" />
+            </div>
+            <p className={`label flex items-center gap-2 ${status === 'Valid' ? 'text-brass-soft' : 'text-saffron'}`}>
+              {status === 'Valid' ? <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-jade" /> : null}
+              {status}
+            </p>
           </div>
         </div>
-      </article>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rule)] px-8 py-4 md:px-10">
+          <FestoraLockup height={26} />
+          <p className="label text-muted">Issued by Festora · verified at the door</p>
+        </div>
+      </Reveal>
       <div className="no-print mt-8 flex flex-col items-center gap-4">
         <p className="label text-center text-muted">Show this QR at the registration desk · Keep it private</p>
         <PrintButton />

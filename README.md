@@ -1,20 +1,28 @@
-# Youth Policy Conclave 2026
+# Festora · Youth Policy Conclave 2026
 
 The registration and ticketing site for the **MRU MUN Club's Youth Policy Conclave**, a mega youth parliament simulation run as a Lok Sabha sitting. It takes place on Tuesday, 22 December 2026, 09:00 AM – 04:00 PM, at the Auditorium, 7th Block, Malla Reddy University. There are 250 delegate seats.
 
-Built by Festora / 221B Labs. The stack is Next.js 16 (App Router), Tailwind v4, three.js, Supabase, Razorpay, and Resend or SMTP for email.
+Presented on **Festora** (221B Labs): Festora's mark, green intro animation, page-transition curtain, loader, emails, passes and the admin "Festora Console" carry the brand throughout. The stack is Next.js 16 (App Router), Tailwind v4, three.js, Supabase, Razorpay, and Resend or SMTP for email.
 
 ## What's in it
 
 | Area | Route | Notes |
 | --- | --- | --- |
-| Landing | `/` | 3D Lok Sabha chamber hero with youth delegates rising for Question Hour, order of business, SDG agenda, and a live 3D house map coloured by party |
-| Register | `/register` | Delegation of **2–5**. For each delegate: name, roll no, school, department, mobile, email. One party for the whole delegation. Payment through Razorpay Checkout |
-| Result pages | `/register/success`, `/register/failed` | The success page refreshes itself until the webhook or the verify step confirms payment |
+| Landing | `/` | 3D Lok Sabha chamber hero (press **Call a division** and the delegates stand in a wave), chapter cards, delegate pass |
+| The Conclave | `/conclave` | Numbers, official poster (pointer tilt), details, people, SDG agenda |
+| Order of Business | `/agenda` | Scroll-linked timeline of the day with a live countdown |
+| The House | `/house` | Interactive 3D house map (drag to orbit, hover a seat), party roster linking to `/register?party=…`, benches |
+| Points of Information | `/faq` | Animated accordion with FAQPage structured data |
+| Register | `/register` | A live 3D bench fills a seat (in the party's colour) for each delegate you add; `?party=` preselects a party. Delegation of **2–5**. For each delegate: name, roll no, school, department, mobile, email. One party for the whole delegation. Payment through Razorpay Checkout |
+| Result pages | `/register/success`, `/register/failed` | On success the delegation's 3D bench stands and cheers under tricolour confetti. The success page refreshes itself until the webhook or the verify step confirms payment |
 | Passes | `/ticket/[id]?t=…` | HMAC-signed QR pass for each delegate. `/ticket/find` emails a delegate's passes to them again |
 | Admin | `/admin` (also `/admin.html`) | Stats, party strength, school split, search and filters, camera QR check-in desk, resending passes, CSV export |
 
 Each delegate gets their own QR pass by email. The delegation leader also gets the receipt and roster, and `ADMIN_NOTIFY_EMAIL` gets a copy.
+
+## Navigation and motion
+
+It is a multi-page app: each section is its own route. Internal links go through a Festora curtain (cover, route change, lift; about 1.3 s) instead of a hard cut. The Festora intro plays once per browser session. Every component animates in on scroll, and `prefers-reduced-motion` is honoured everywhere: transforms, smooth scroll, the intro, the curtain and the 3D scenes all go still.
 
 ## Setup
 

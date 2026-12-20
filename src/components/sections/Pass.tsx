@@ -9,12 +9,12 @@ import { MunSeal } from '@/components/ui/Logos';
 
 export function Pass() {
   return (
-    <section id="register" className="shell py-[var(--section-y)]">
+    <section className="shell py-[var(--section-y)]">
       <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-14 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <Reveal>
             <p className="label text-brass">
-              <span className="text-muted">05 /</span> Delegate pass
+              <span className="text-muted">02 /</span> Delegate pass
             </p>
             <h2 className="mt-6 font-display text-headline">
               Take your seat

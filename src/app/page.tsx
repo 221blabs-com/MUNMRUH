@@ -1,13 +1,10 @@
 import { Hero } from '@/components/sections/Hero';
-import { Brief } from '@/components/sections/Brief';
-import { Agenda } from '@/components/sections/Agenda';
-import { Sdgs } from '@/components/sections/Sdgs';
-import { House } from '@/components/sections/House';
+import { Chapters } from '@/components/sections/Chapters';
 import { Pass } from '@/components/sections/Pass';
-import { Faq } from '@/components/sections/Faq';
 import { Closing } from '@/components/sections/Closing';
 import { EVENT } from '@/content/event';
 import { SITE_URL } from '@/lib/config';
+import { DELEGATE_FEE, PLATFORM_FEE } from '@/lib/pricing';
 
 export default function Home() {
   const jsonLd = {
@@ -20,7 +17,11 @@ export default function Home() {
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     eventStatus: 'https://schema.org/EventScheduled',
     location: { '@type': 'Place', name: `${EVENT.venue}, ${EVENT.campus}`, address: EVENT.address },
-    organizer: { '@type': 'Organization', name: EVENT.host, email: EVENT.email },
+    organizer: [
+      { '@type': 'Organization', name: 'Festora', url: 'https://www.221blabs.com' },
+      { '@type': 'Organization', name: EVENT.host, email: EVENT.email },
+    ],
+    offers: { '@type': 'Offer', price: DELEGATE_FEE + PLATFORM_FEE, priceCurrency: 'INR', url: `${SITE_URL}/register`, availability: 'https://schema.org/InStock' },
     image: `${SITE_URL}/mun/poster.jpg`,
     url: SITE_URL,
   };
@@ -28,12 +29,8 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Hero />
-      <Brief />
-      <Agenda />
-      <Sdgs />
-      <House />
+      <Chapters />
       <Pass />
-      <Faq />
       <Closing />
     </>
   );

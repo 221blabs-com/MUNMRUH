@@ -1,7 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useCurtainNavigate } from '@/components/brand/RouteTransition';
+import { LazyDelegationBench } from '@/components/three/LazyScenes';
+import { EASE_OUT } from '@/lib/motion';
 import { DEPARTMENTS, PARTIES, SCHOOLS, TEAM } from '@/content/event';
 import { DELEGATE_FEE, EARLY_BIRD, EARLY_BIRD_SAVING, PLATFORM_FEE, REGULAR_FEE, quote } from '@/lib/pricing';
 import { Inclusions } from '@/components/ui/Inclusions';
@@ -32,10 +35,11 @@ function loadCheckout() {
 
 const lbl = 'label text-muted';
 
-export function RegisterForm() {
-  const router = useRouter();
+export function RegisterForm({ initialParty = '' }: { initialParty?: string }) {
+  const navigate = useCurtainNavigate();
+  const reduce = useReducedMotion();
   const [teamName, setTeamName] = useState('');
-  const [party, setParty] = useState('');
+  const [party, setParty] = useState(PARTIES.some((p) => p.id === initialParty) ? initialParty : '');
   const [members, setMembers] = useState<M[]>([empty(), empty()]);
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState(''); // honeypot
@@ -43,6 +47,19 @@ export function RegisterForm() {
   const [error, setError] = useState<string | null>(null);
   const q = useMemo(() => quote(members.length), [members.length]);
   const chosen = PARTIES.find((p) => p.id === party);
+
+  // stable keys so add/remove animate the right card
+  const [ids, setIds] = useState(() => [1, 2]);
+  const [nextId, setNextId] = useState(3);
+  const addMember = () => {
+    setMembers((ms) => [...ms, empty()]);
+    setIds((xs) => [...xs, nextId]);
+    setNextId((n) => n + 1);
+  };
+  const removeMember = (i: number) => {
+    setMembers((ms) => ms.filter((_, j) => j !== i));
+    setIds((xs) => xs.filter((_, j) => j !== i));
+  };
 
   const setMember = (i: number, k: keyof M, v: string) => setMembers((ms) => ms.map((m, j) => (j === i ? { ...m, [k]: v } : m)));
 
@@ -72,12 +89,12 @@ export function RegisterForm() {
         order_id: data.order.id,
         amount: data.order.amount,
         currency: data.order.currency,
-        name: 'Youth Policy Conclave',
+        name: 'Festora · Youth Policy Conclave',
         description: data.description,
-        image: `${window.location.origin}/mun/mru-mun-logo-email.png`,
+        image: `${window.location.origin}/brand/festora-mark-green.png`,
         prefill: data.prefill,
         notes: { registrationId: regId },
-        theme: { color: '#1B4A37' },
+        theme: { color: '#2F8A5F' },
         handler: async (r: RazorpayResponse) => {
           settled = true;
           setBusy('verify');
@@ -87,14 +104,14 @@ export function RegisterForm() {
             body: JSON.stringify({ registrationId: regId, ...r }),
           }).catch(() => null);
           // If verification hiccups, the webhook still confirms; the success page waits for it.
-          router.push(`/register/success?id=${encodeURIComponent(regId)}${v?.ok ? '' : '&pending=1'}`);
+          navigate(`/register/success?id=${encodeURIComponent(regId)}${v?.ok ? '' : '&pending=1'}`);
         },
         modal: {
           ondismiss: async () => {
             if (settled) return;
             const reason = lastError || 'Checkout was closed before payment';
             await fetch('/api/register/failed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ registrationId: regId, reason }) }).catch(() => {});
-            router.push(`/register/failed?id=${encodeURIComponent(regId)}&reason=${encodeURIComponent(reason)}`);
+            navigate(`/register/failed?id=${encodeURIComponent(regId)}&reason=${encodeURIComponent(reason)}`);
           },
         },
       });
@@ -129,8 +146,9 @@ export function RegisterForm() {
                 return (
                   <label
                     key={p.id}
-                    className={`relative flex cursor-pointer items-center gap-3 border px-4 py-3.5 transition-colors ${on ? 'border-brass bg-leather' : 'border-[var(--rule)] hover:border-[var(--rule-strong)]'} ${p.kind === 'movement' ? 'sm:col-span-2' : ''}`}
+                    className={`relative isolate flex cursor-pointer items-center gap-3 border px-4 py-3.5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brass ${on ? 'border-transparent' : 'border-[var(--rule)] hover:border-[var(--rule-strong)]'} ${p.kind === 'movement' ? 'sm:col-span-2' : ''}`}
                   >
+                    {on ? <motion.span layoutId="party-pick" className="absolute inset-0 -z-10 border border-brass bg-leather" transition={{ duration: reduce ? 0 : 0.45, ease: EASE_OUT }} /> : null}
                     <input type="radio" name="party" value={p.id} checked={on} onChange={() => setParty(p.id)} className="sr-only" required />
                     <span className="h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-offset-2 ring-offset-chamber" style={{ background: p.color, ['--tw-ring-color' as string]: on ? p.color : 'transparent' }} />
                     <span className="flex-1">
@@ -154,13 +172,23 @@ export function RegisterForm() {
               ({members.length} of {TEAM.max} · minimum {TEAM.min})
             </span>
           </legend>
-          <ol className="space-y-12">
+          <ol>
+            <AnimatePresence initial={false}>
             {members.map((m, i) => (
-              <li key={i} className="border-t border-[var(--rule-strong)] pt-6">
+              <motion.li
+                key={ids[i]}
+                layout={!reduce}
+                initial={reduce ? false : { opacity: 0, y: 24, height: 0 }}
+                animate={{ opacity: 1, y: 0, height: 'auto' }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -12, height: 0 }}
+                transition={{ duration: 0.5, ease: EASE_OUT }}
+                className="overflow-hidden"
+              >
+              <div className={`border-t border-[var(--rule-strong)] pt-6 ${i === members.length - 1 ? '' : 'pb-12'}`}>
                 <div className="flex items-baseline justify-between gap-4">
                   <p className="font-display text-2xl">{i === 0 ? 'Delegation leader' : `Delegate ${i + 1}`}</p>
                   {i >= TEAM.min ? (
-                    <button type="button" onClick={() => setMembers((ms) => ms.filter((_, j) => j !== i))} className="label text-muted hover:text-saffron">
+                    <button type="button" onClick={() => removeMember(i)} className="label text-muted hover:text-saffron">
                       Remove
                     </button>
                   ) : null}
@@ -202,8 +230,10 @@ export function RegisterForm() {
                     <input required type="email" maxLength={120} className="field" value={m.email} onChange={(e) => setMember(i, 'email', e.target.value)} autoComplete={i === 0 ? 'email' : 'off'} placeholder="you@mallareddyuniversity.ac.in" />
                   </label>
                 </div>
-              </li>
+              </div>
+              </motion.li>
             ))}
+            </AnimatePresence>
           </ol>
           <datalist id="ypc-departments">
             {DEPARTMENTS.map((d) => (
@@ -211,7 +241,7 @@ export function RegisterForm() {
             ))}
           </datalist>
           {members.length < TEAM.max ? (
-            <button type="button" onClick={() => setMembers((ms) => [...ms, empty()])} className="label mt-10 inline-flex items-center gap-3 text-brass-soft hover:text-brass">
+            <button type="button" onClick={addMember} className="label mt-10 inline-flex items-center gap-3 text-brass-soft hover:text-brass">
               <Plus size={12} /> Add delegate
             </button>
           ) : null}
@@ -229,6 +259,13 @@ export function RegisterForm() {
       <aside className="lg:col-span-4 lg:col-start-9">
         <div className="panel panel-brass lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
           <div className="tricolour" />
+          <div className="relative aspect-[16/9] overflow-hidden border-b border-[var(--rule)] bg-[radial-gradient(ellipse_at_50%_80%,rgba(47,138,95,0.22),transparent_70%)]">
+            <LazyDelegationBench count={members.length} color={chosen?.color} />
+            <p className="label pointer-events-none absolute bottom-3 left-4 text-muted">
+              Your bench · <span className="tabular text-ivory">{members.length}</span> of {TEAM.max}
+            </p>
+            {chosen ? <p className="label pointer-events-none absolute right-4 top-3" style={{ color: chosen.color }}>{chosen.abbr}</p> : null}
+          </div>
           <div className="p-7">
             <p className="label text-brass">Order summary</p>
             {chosen ? (
@@ -259,7 +296,13 @@ export function RegisterForm() {
             </dl>
             <div className="mt-6 flex items-end justify-between border-t border-[var(--rule-strong)] pt-5">
               <span className="label text-muted">Total</span>
-              <span className="font-display text-5xl leading-none tabular">{formatINR(q.total)}</span>
+              <span className="relative overflow-hidden font-display text-5xl leading-none tabular">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span key={q.total} className="block" initial={reduce ? false : { y: '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '-100%', opacity: 0 }} transition={{ duration: 0.4, ease: EASE_OUT }}>
+                    {formatINR(q.total)}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
             </div>
             {EARLY_BIRD ? (
               <p className="mt-3 text-right text-[0.875rem] text-saffron">

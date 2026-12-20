@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { entranceDelay } from '@/lib/motion';
 import { PARTIES } from '@/content/event';
 
 /**
@@ -301,14 +302,31 @@ export function ChamberScene({ className = '' }: { className?: string }) {
     let nextRise = 0;
     let raf = 0;
 
+    // establishing shot: swoop in once the Festora intro / curtain has cleared
+    const swoopStart = entranceDelay();
+    // "Call a division": the House stands in a wave from left to right, then sits
+    const yaws = occupied.map((idx) => seats[idx].yaw);
+    const yMin = Math.min(...yaws);
+    const ySpan = Math.max(...yaws) - yMin || 1;
+    let divisionAt = -1;
+    const onDivision = () => (divisionAt = clock.elapsedTime);
+    window.addEventListener('chamber:division', onDivision);
+
     const frame = () => {
       raf = requestAnimationFrame(frame);
       if (!visible || document.hidden) return;
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
 
-      // Question Hour: every ~1.3s another member is recognised.
-      if (t > nextRise) {
+      const sinceDivision = divisionAt < 0 ? -1 : t - divisionAt;
+      if (sinceDivision >= 0 && sinceDivision < 4.6) {
+        for (let i = 0; i < occupied.length; i++) {
+          const k = (yaws[i] - yMin) / ySpan;
+          riseTarget[i] = sinceDivision > k * 1.4 && sinceDivision < 2.6 + k * 1.4 ? 1 : 0;
+        }
+        nextRise = t + 1.2;
+      } else if (t > nextRise) {
+        // Question Hour: every ~1.3s another member is recognised.
         nextRise = t + 1.1 + Math.random() * 0.8;
         riseTarget.fill(0);
         const n = 1 + Math.floor(Math.random() * 3);
@@ -329,8 +347,10 @@ export function ChamberScene({ className = '' }: { className?: string }) {
       pointer.sy += (pointer.y - pointer.sy) * 0.04;
       const scroll = Math.min(1, window.scrollY / Math.max(1, el.clientHeight));
       const orbit = Math.sin(t * 0.07) * 0.22 + pointer.sx * 0.18;
-      const dist = 25 - scroll * 6;
-      camera.position.set(Math.sin(orbit) * dist, 9.5 + pointer.sy * -1.2 + scroll * 3, CENTER.z + Math.cos(orbit) * dist - 2);
+      const sw = Math.min(1, Math.max(0, (t - swoopStart) / 3.2));
+      const swoop = 1 - Math.pow(1 - sw, 4);
+      const dist = 25 - scroll * 6 + (1 - swoop) * 16;
+      camera.position.set(Math.sin(orbit + (1 - swoop) * 0.6) * dist, 9.5 + pointer.sy * -1.2 + scroll * 3 + (1 - swoop) * 9, CENTER.z + Math.cos(orbit + (1 - swoop) * 0.6) * dist - 2);
       camera.lookAt(target);
       chairLamp.intensity = 24 + Math.sin(t * 2.1) * 2;
       renderer.render(scene, camera);
@@ -348,6 +368,7 @@ export function ChamberScene({ className = '' }: { className?: string }) {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('chamber:division', onDivision);
       ro.disconnect();
       io.disconnect();
       [benches, backs, bodies, heads, arms, cols, caps].forEach((im) => im.dispose());

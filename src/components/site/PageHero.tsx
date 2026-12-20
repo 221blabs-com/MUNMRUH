@@ -1,0 +1,42 @@
+import Link from 'next/link';
+import { MaskedLines, Reveal } from '@/components/ui/Reveal';
+import { Hemicycle } from './Hemicycle';
+import { FestoraMark } from '@/components/brand/Festora';
+
+/** Header for every inner page: breadcrumb, numbered eyebrow, masked title, lede, hemicycle art. */
+export function PageHero({ index, eyebrow, title, lede, children }: { index: string; eyebrow: string; title: React.ReactNode[]; lede?: React.ReactNode; children?: React.ReactNode }) {
+  return (
+    <section className="relative isolate overflow-hidden border-b border-[var(--rule)]">
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(70%_70%_at_85%_10%,rgba(47,138,95,0.2),transparent_65%)]" />
+      <Hemicycle className="pointer-events-none absolute -right-24 bottom-0 -z-10 w-[min(760px,110vw)] opacity-25 sm:-right-10 sm:opacity-70 lg:right-0" />
+      <div className="shell pb-[clamp(3.5rem,8vw,7rem)] pt-[calc(var(--header-h)+clamp(2.5rem,7vw,6rem))]">
+        <Reveal>
+          <nav aria-label="Breadcrumb" className="label flex flex-wrap items-center gap-2 text-muted">
+            <FestoraMark height={14} />
+            <Link href="/" className="transition-colors hover:text-brass-soft">
+              Youth Policy Conclave
+            </Link>
+            <span aria-hidden>/</span>
+            <span className="text-ivory/80" aria-current="page">
+              {eyebrow}
+            </span>
+          </nav>
+        </Reveal>
+        <Reveal delay={0.05}>
+          <p className="label mt-10 text-brass">
+            <span className="text-muted">{index} /</span> {eyebrow}
+          </p>
+        </Reveal>
+        <h1 className="mt-5 max-w-[16ch] font-display text-display">
+          <MaskedLines lines={title} delay={0.08} />
+        </h1>
+        {lede ? (
+          <Reveal delay={0.3}>
+            <p className="mt-8 max-w-[56ch] text-lede text-ivory/80">{lede}</p>
+          </Reveal>
+        ) : null}
+        {children ? <Reveal delay={0.4}>{children}</Reveal> : null}
+      </div>
+    </section>
+  );
+}

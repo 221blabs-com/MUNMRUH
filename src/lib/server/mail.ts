@@ -13,7 +13,7 @@ import { DELEGATE_FEE, PLATFORM_FEE } from '@/lib/pricing';
  */
 type Attachment = { filename: string; content: string; content_id?: string };
 
-const FROM = () => optionalEnv('MAIL_FROM', 'Youth Policy Conclave · Festora <festora@221blabs.com>');
+const FROM = () => optionalEnv('MAIL_FROM', 'Festora · Youth Policy Conclave <festora@221blabs.com>');
 export const SUPPORT_EMAIL = () => optionalEnv('SUPPORT_EMAIL', EVENT.email);
 
 const hasResend = () => isConfigured('RESEND_API_KEY');
@@ -84,16 +84,21 @@ function layout(title: string, body: string, b?: { text: string; tone: 'ok' | 'n
 <tr><td style="height:4px;line-height:4px;font-size:1px;background:${C.saffron}">&nbsp;</td></tr>
 <tr><td style="height:2px;line-height:2px;font-size:1px;background:${C.ivory}">&nbsp;</td></tr>
 <tr><td style="height:4px;line-height:4px;font-size:1px;background:#1f7a4d">&nbsp;</td></tr>
+<tr><td style="padding:18px 32px;border-bottom:1px solid ${C.rule};background:${C.bg}">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td style="vertical-align:middle"><a href="${SITE_URL}" style="text-decoration:none;border:0"><img src="${SITE_URL}/brand/festora-mark-green.png" width="26" height="29" alt="" style="display:inline-block;vertical-align:middle;border:0;margin-right:10px"><img src="${SITE_URL}/brand/festora-wordmark-brass.png" width="102" height="18" alt="Festora" style="display:inline-block;vertical-align:middle;border:0"></a></td>
+    <td align="right" style="vertical-align:middle;font-family:${mono};font-size:10px;letter-spacing:2px;text-transform:uppercase;color:${C.muted}">presents</td>
+  </tr></table>
+</td></tr>
 <tr><td align="center" style="padding:30px 32px 24px;border-bottom:1px solid ${C.rule}">
-  <img src="${SITE_URL}/mun/mru-mun-logo-email.png" width="64" height="64" alt="MRU MUN Club" style="display:block;margin:0 auto 14px;border:0">
+  <img src="${SITE_URL}/mun/mru-mun-logo-email.png" width="56" height="56" alt="MRU MUN Club" style="display:block;margin:0 auto 14px;border:0">
   <div style="font-family:${serif};font-size:24px;letter-spacing:1px;color:${C.ivory}">${esc(EVENT.name)}</div>
   <div style="margin-top:8px;font-family:${mono};font-size:10.5px;letter-spacing:2.5px;text-transform:uppercase;color:${C.brass}">${esc(EVENT.kind)} &middot; ${esc(EVENT.dateShort)}</div>
   ${b ? badge(b.text, b.tone) : ''}
 </td></tr>
 <tr><td style="padding:32px">${body}</td></tr>
 <tr><td style="padding:22px 32px;border-top:1px solid ${C.rule};font-size:12px;line-height:1.6;color:${C.muted}">
-  ${esc(EVENT.host)} &middot; ${esc(EVENT.secretariat)}<br>
-  Ticketing by Festora &middot; 221B Labs<br>
+  <span style="color:${C.ivory}">Festora</span> &middot; event platform by 221B Labs &middot; on behalf of ${esc(EVENT.host)}, ${esc(EVENT.secretariat)}<br>
   Questions? Reply to this email or write to <a href="mailto:${SUPPORT_EMAIL()}" style="color:${C.brass}">${SUPPORT_EMAIL()}</a>
 </td></tr></table></td></tr></table></body></html>`;
 }

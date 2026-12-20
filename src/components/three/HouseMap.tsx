@@ -42,6 +42,8 @@ export function HouseMap() {
   const api = useRef<{ setData: (d: SeatData) => void; focus: (id: string | null) => void } | null>(null);
   const [data, setData] = useState<SeatData | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
+  const [hover, setHover] = useState<{ x: number; y: number; party: string | null; seat: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
     let stop = false;
@@ -126,7 +128,15 @@ export function HouseMap() {
         colors[i].lerp(targets[i], 0.08);
         const dim = focused && owner[i] !== focused ? 0.35 : 1;
         mesh.setColorAt(i, tc.setRGB(colors[i].r * dim, colors[i].g * dim, colors[i].b * dim));
-        mesh.setMatrixAt(i, m.compose(p.set(st.x, lift[i], st.z), q, s));
+        let rise = 0;
+        let sc = 1;
+        if (!reduce) {
+          const t = bornAt < 0 ? 0 : Math.min(1, Math.max(0, (clock.getElapsedTime() - bornAt - 0.15 - (1 - st.a / Math.PI) * 0.9 - st.row * 0.05) / 0.7));
+          const e = 1 - Math.pow(1 - t, 3);
+          rise = (1 - e) * -1.6;
+          sc = 0.001 + e * 0.999;
+        }
+        mesh.setMatrixAt(i, m.compose(p.set(st.x, lift[i] + rise, st.z), q, s.set(sc, sc, sc)));
       });
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -161,6 +171,58 @@ export function HouseMap() {
     const onMove = (e: PointerEvent) => (pointer.x = (e.clientX / window.innerWidth) * 2 - 1);
     window.addEventListener('pointermove', onMove, { passive: true });
 
+    // drag to orbit the chamber (horizontal only, so touch scrolling still works)
+    const orbit = { v: 0, target: 0 };
+    let drag: { id: number; x: number } | null = null;
+    const canvas = renderer.domElement;
+    canvas.style.touchAction = 'pan-y';
+    canvas.style.cursor = 'grab';
+    const onDown = (e: PointerEvent) => {
+      drag = { id: e.pointerId, x: e.clientX };
+      canvas.setPointerCapture(e.pointerId);
+      canvas.style.cursor = 'grabbing';
+      setDragging(true);
+      setHover(null);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (drag?.id !== e.pointerId) return;
+      drag = null;
+      canvas.style.cursor = 'grab';
+      setDragging(false);
+    };
+    // hover: which seat is under the pointer
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    let lastHover = -2;
+    const onCanvasMove = (e: PointerEvent) => {
+      if (drag && drag.id === e.pointerId) {
+        orbit.target = Math.max(-1.1, Math.min(1.1, orbit.target + (e.clientX - drag.x) * 0.006));
+        drag.x = e.clientX;
+        return;
+      }
+      if (e.pointerType !== 'mouse') return;
+      const r = canvas.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      raycaster.setFromCamera(ndc, camera);
+      const hit = raycaster.intersectObject(mesh, false)[0];
+      const id = hit?.instanceId ?? -1;
+      if (id !== lastHover) {
+        lastHover = id;
+        setHover(id < 0 ? null : { x: e.clientX - r.left, y: e.clientY - r.top, party: owner[id], seat: id + 1 });
+      } else if (id >= 0) {
+        setHover((h) => (h ? { ...h, x: e.clientX - r.left, y: e.clientY - r.top } : h));
+      }
+    };
+    const onLeave = () => {
+      lastHover = -2;
+      setHover(null);
+    };
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointermove', onCanvasMove);
+    canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointercancel', onUp);
+    canvas.addEventListener('pointerleave', onLeave);
+
     const resize = () => {
       const w = el.clientWidth || 1;
       const h = el.clientHeight || 1;
@@ -176,7 +238,12 @@ export function HouseMap() {
     resize();
 
     let visible = false;
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    let bornAt = -1;
+    const clock = new THREE.Clock();
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && bornAt < 0) bornAt = clock.getElapsedTime();
+    });
     io.observe(el);
 
     let raf = 0;
@@ -184,7 +251,8 @@ export function HouseMap() {
       raf = requestAnimationFrame(frame);
       if (!visible || document.hidden) return;
       pointer.sx += (pointer.x - pointer.sx) * 0.05;
-      const a = pointer.sx * 0.25;
+      orbit.v += (orbit.target - orbit.v) * 0.08;
+      const a = pointer.sx * 0.2 + orbit.v;
       camera.position.set(Math.sin(a) * 17, 13, 5 + Math.cos(a) * 9);
       camera.lookAt(0, 0, -3.4);
       apply();
@@ -199,6 +267,11 @@ export function HouseMap() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointermove', onCanvasMove);
+      canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
+      canvas.removeEventListener('pointerleave', onLeave);
       ro.disconnect();
       io.disconnect();
       api.current = null;
@@ -220,7 +293,25 @@ export function HouseMap() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-center">
-      <div ref={mount} className="relative aspect-[16/10] w-full min-w-0 min-h-[18rem] overflow-hidden [&_canvas]:!w-full" />
+      <div className="relative min-w-0">
+        <div ref={mount} className="relative aspect-[16/10] w-full min-w-0 min-h-[18rem] overflow-hidden [&_canvas]:!w-full" />
+        {hover && !dragging ? (
+          <div
+            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+14px)] whitespace-nowrap border border-[var(--brass-rule)] bg-chamber/95 px-3 py-2 text-[0.8125rem] shadow-xl backdrop-blur"
+            style={{ left: hover.x, top: hover.y }}
+          >
+            {hover.party ? (
+              <span className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: PARTIES.find((x) => x.id === hover.party)?.color }} />
+                {PARTIES.find((x) => x.id === hover.party)?.abbr} · seat {hover.seat}
+              </span>
+            ) : (
+              <span className="text-muted">Seat {hover.seat} · vacant — could be yours</span>
+            )}
+          </div>
+        ) : null}
+        <p className="label pointer-events-none absolute bottom-3 left-3 text-muted/80">Drag to look around the House</p>
+      </div>
       <div>
         <div className="flex items-end justify-between border-b border-[var(--rule-strong)] pb-4">
           <div>
@@ -248,7 +339,7 @@ export function HouseMap() {
                   type="button"
                   onClick={() => setFocus(on ? null : p.id)}
                   aria-pressed={on}
-                  className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors ${on ? 'bg-leather' : 'hover:bg-bench'}`}
+                  className={`relative flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors ${on ? 'bg-leather' : 'hover:bg-bench'}`}
                 >
                   <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: p.color }} />
                   <span className="flex-1 text-[0.9375rem]">

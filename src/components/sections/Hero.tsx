@@ -2,7 +2,10 @@ import Link from 'next/link';
 import { EVENT } from '@/content/event';
 import { LazyChamber } from '@/components/three/LazyScenes';
 import { MaskedLines, Reveal } from '@/components/ui/Reveal';
-import { ArrowDown, ArrowRight } from '@/components/ui/Icons';
+import { ArrowRight } from '@/components/ui/Icons';
+import { Magnetic } from '@/components/ui/Reveal';
+import { FestoraMark } from '@/components/brand/Festora';
+import { DivisionButton } from './DivisionButton';
 import { Countdown } from './Countdown';
 import { DELEGATE_FEE, EARLY_BIRD, REGULAR_FEE } from '@/lib/pricing';
 import { formatINR } from '@/lib/format';
@@ -17,10 +20,12 @@ export function Hero() {
 
       <div className="shell flex min-h-[100svh] flex-col justify-end pb-[clamp(2.5rem,7vh,5rem)] pt-[calc(var(--header-h)+3rem)]">
         <Reveal>
-          <p className="label flex flex-wrap items-center gap-x-3 gap-y-1 text-brass">
-            <span>{EVENT.host.replace(', Malla Reddy University', '')}</span>
+          <p className="label flex flex-wrap items-center gap-x-3 gap-y-2 text-brass">
+            <span className="inline-flex items-center gap-2 text-brass-soft">
+              <FestoraMark height={16} /> Festora presents
+            </span>
             <span className="text-muted">·</span>
-            <span className="text-ivory/70">{EVENT.secretariat}</span>
+            <span className="text-ivory/70">{EVENT.hostShort}</span>
           </p>
         </Reveal>
         <h1 id="hero-title" className="mt-6 font-display text-display">
@@ -38,12 +43,15 @@ export function Hero() {
 
         <Reveal delay={0.35}>
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Link href="/register" className="btn-brass">
-              Register your delegation <ArrowRight size={13} />
+            <Magnetic>
+              <Link href="/register" className="btn-brass group">
+                Register your delegation <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
+              </Link>
+            </Magnetic>
+            <Link href="/house" className="btn-ghost group">
+              Enter the House <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
-            <Link href="/#agenda" className="btn-ghost">
-              Order of business <ArrowDown size={13} />
-            </Link>
+            <DivisionButton />
           </div>
           <p className="mt-5 text-[0.9375rem] text-ivory/80">
             {EARLY_BIRD ? (

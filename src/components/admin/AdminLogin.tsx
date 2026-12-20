@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ConclaveLockup } from '@/components/ui/Logos';
+import { FestoraLockup } from '@/components/brand/Festora';
 import { ArrowRight } from '@/components/ui/Icons';
 
 export function AdminLogin({ configured }: { configured: boolean }) {
@@ -29,8 +30,10 @@ export function AdminLogin({ configured }: { configured: boolean }) {
         <div className="tricolour" />
         <div className="p-8">
           <ConclaveLockup />
-          <p className="label mt-10 text-brass">Secretariat · Admin</p>
-          <h1 className="mt-3 font-display text-4xl">Sign in</h1>
+          <p className="label mt-10 flex items-center gap-2 text-brass">
+            <FestoraLockup height={22} /> <span className="text-muted">Console</span>
+          </p>
+          <h1 className="mt-3 font-display text-4xl">Secretariat sign in</h1>
           <label className="mt-8 block">
             <span className="label text-muted">Username</span>
             <input className="field" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />

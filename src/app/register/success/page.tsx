@@ -5,6 +5,8 @@ import { ticketUrl } from '@/lib/server/tickets';
 import { formatINR } from '@/lib/format';
 import { EVENT, partyById } from '@/content/event';
 import { PageShell } from '@/components/ui/PageShell';
+import { Reveal } from '@/components/ui/Reveal';
+import { LazyDelegationBench } from '@/components/three/LazyScenes';
 
 export const metadata: Metadata = { title: 'Registration confirmed', robots: { index: false } };
 export const dynamic = 'force-dynamic';
@@ -37,7 +39,23 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
 
   const party = partyById(reg.party);
   return (
-    <PageShell eyebrow="Payment successful" title={`${reg.teamName} takes its seats.`}>
+    <PageShell
+      eyebrow="Payment successful"
+      title={`${reg.teamName} takes its seats.`}
+      aside={
+        <Reveal delay={0.15} className="mt-10">
+          <div className="panel panel-brass relative overflow-hidden">
+            <div className="tricolour" />
+            <div className="relative aspect-[4/3] sm:aspect-[21/9]">
+              <LazyDelegationBench count={reg.teamSize} color={party?.color} celebrate />
+              <p className="label pointer-events-none absolute bottom-4 left-5 text-muted">
+                The Ayes have it · <span style={{ color: party?.color }}>{party?.abbr ?? reg.party}</span> bench, {reg.teamSize} delegates
+              </p>
+            </div>
+          </div>
+        </Reveal>
+      }
+    >
       <p className="max-w-[56ch] text-lede text-ivory/85">
         Passes for all {reg.teamSize} delegates have been emailed. The receipt went to {reg.leaderEmail}. You sit for the{' '}
         <span style={{ color: party?.color }}>{party?.name ?? reg.party}</span>.
@@ -48,7 +66,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
           <p className="label text-muted">Delegate passes</p>
           <ul className="mt-5 border-t border-[var(--rule-strong)]">
             {reg.members.map((m, i) => (
-              <li key={m.ticketId} className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--rule)] py-5">
+              <Reveal as="li" key={m.ticketId} delay={0.08 * i} x={-12} y={0} className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--rule)] py-5">
                 <div>
                   <p className="font-display text-2xl">{m.name}</p>
                   <p className="label mt-1 text-muted">
@@ -58,7 +76,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
                 <a href={ticketUrl(m.ticketId)} className="label link-line pb-1 text-brass-soft">
                   View pass
                 </a>
-              </li>
+              </Reveal>
             ))}
           </ul>
         </div>
