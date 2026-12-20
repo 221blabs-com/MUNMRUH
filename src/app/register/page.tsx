@@ -1,0 +1,39 @@
+import type { Metadata } from 'next';
+import { RegisterForm } from '@/components/register/RegisterForm';
+import { EVENT, TEAM } from '@/content/event';
+import { DELEGATE_FEE, PER_DELEGATE_TOTAL, PLATFORM_FEE } from '@/lib/pricing';
+import { formatINR } from '@/lib/format';
+
+export const metadata: Metadata = {
+  title: 'Register your delegation',
+  description: `Register a delegation of ${TEAM.min}–${TEAM.max} for ${EVENT.fullName}. ${formatINR(DELEGATE_FEE)} per delegate + ${formatINR(PLATFORM_FEE)} platform fee.`,
+  alternates: { canonical: '/register' },
+};
+
+export const dynamic = 'force-dynamic';
+
+export default function RegisterPage() {
+  const open = (process.env.REGISTRATION_OPEN ?? 'true').toLowerCase() !== 'false';
+  return (
+    <section className="shell pb-[var(--section-y)] pt-[calc(var(--header-h)+clamp(3rem,7vw,6rem))]">
+      <p className="label text-muted">
+        <span className="text-brass">{EVENT.fullName}</span> · {EVENT.dateShort} · {EVENT.venue}
+      </p>
+      <h1 className="mt-6 max-w-[14ch] font-display text-display">Register your delegation.</h1>
+      <p className="mt-6 max-w-[56ch] text-lede text-ivory/85">
+        {TEAM.min}–{TEAM.max} delegates per delegation · {formatINR(PER_DELEGATE_TOTAL)} a delegate ({formatINR(DELEGATE_FEE)} + {formatINR(PLATFORM_FEE)} platform fee). Every delegate receives their own QR pass by email.
+      </p>
+      <div className="mt-16 lg:mt-20">
+        {open ? (
+          <RegisterForm />
+        ) : (
+          <div className="panel max-w-xl p-8">
+            <p className="label text-saffron">Registration closed</p>
+            <p className="mt-4 font-display text-3xl">The order paper is full.</p>
+            <p className="mt-3 text-muted">Write to {EVENT.email} if you have a question about your registration.</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

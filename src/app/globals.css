@@ -1,0 +1,275 @@
+@import 'tailwindcss';
+
+/*
+ * Youth Policy Conclave — "In Session"
+ * The palette is the Lok Sabha chamber itself: deep green leather benches,
+ * polished brass, ivory order papers, a saffron division bell.
+ */
+@theme {
+  --color-chamber: #071510;
+  --color-bench: #0c231a;
+  --color-leather: #113124;
+  --color-moss: #1b4a37;
+  --color-jade: #2f8a5f;
+  --color-brass: #d4af5f;
+  --color-brass-soft: #ecd8a4;
+  --color-ivory: #f2ead8;
+  --color-saffron: #ec8a3f;
+  --color-muted: #93a99d;
+
+  --font-display: var(--font-fraunces), var(--font-rupee-serif), Georgia, serif;
+  --font-sans: var(--font-manrope), var(--font-rupee-sans), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), var(--font-rupee-mono), ui-monospace, monospace;
+
+  --text-display: clamp(2.75rem, 7.2vw, 6.5rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.02em;
+  --text-headline: clamp(2rem, 4.4vw, 3.75rem);
+  --text-headline--line-height: 1.02;
+  --text-headline--letter-spacing: -0.015em;
+  --text-lede: clamp(1.0625rem, 1.4vw, 1.3125rem);
+  --text-lede--line-height: 1.55;
+}
+
+:root {
+  --header-h: 4.5rem;
+  --section-y: clamp(5rem, 11vw, 10rem);
+  --rule: rgba(242, 234, 216, 0.1);
+  --rule-strong: rgba(242, 234, 216, 0.22);
+  --brass-rule: rgba(212, 175, 95, 0.35);
+}
+
+html {
+  background: var(--color-chamber);
+  color: var(--color-ivory);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  scroll-padding-top: var(--header-h);
+}
+
+body {
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(47, 138, 95, 0.12), transparent 60%),
+    var(--color-chamber);
+  min-height: 100svh;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-brass);
+  color: var(--color-chamber);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 3px;
+}
+
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.71875rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Primary call to action — a brass plate. */
+  .btn-brass {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-chamber);
+    background: linear-gradient(180deg, #f0d896 0%, var(--color-brass) 55%, #b8913f 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      0 10px 30px -12px rgba(212, 175, 95, 0.55);
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease,
+      filter 0.25s ease;
+  }
+  .btn-brass:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 16px 36px -12px rgba(212, 175, 95, 0.7);
+  }
+  .btn-brass:active {
+    transform: translateY(0);
+  }
+  .btn-brass--sm {
+    padding: 0.65rem 1rem;
+    font-size: 0.7rem;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1rem 1.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-ivory);
+    border: 1px solid var(--rule-strong);
+    transition:
+      border-color 0.25s ease,
+      color 0.25s ease;
+  }
+  .btn-ghost:hover {
+    border-color: var(--color-brass);
+    color: var(--color-brass-soft);
+  }
+
+  .link-line {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 100% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.3s ease;
+  }
+  .link-line:hover {
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+
+  /* Panels — leather with a brass hairline. */
+  .panel {
+    background: linear-gradient(180deg, rgba(27, 74, 55, 0.35), rgba(12, 35, 26, 0.55));
+    border: 1px solid var(--rule);
+    box-shadow: inset 0 1px 0 rgba(242, 234, 216, 0.04);
+  }
+  .panel-brass {
+    border-color: var(--brass-rule);
+  }
+
+  /* The tricolour thread — used sparingly, like a sash. */
+  .tricolour {
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-saffron) 0 33.33%, var(--color-ivory) 33.33% 66.66%, var(--color-jade) 66.66% 100%);
+  }
+
+  .field {
+    width: 100%;
+    background: transparent;
+    border-bottom: 1px solid var(--rule-strong);
+    padding: 0.7rem 0;
+    font-size: 1.0625rem;
+    color: var(--color-ivory);
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+  .field::placeholder {
+    color: rgba(147, 169, 157, 0.55);
+  }
+  .field:focus {
+    border-color: var(--color-brass);
+  }
+  select.field {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--color-brass) 50%), linear-gradient(135deg, var(--color-brass) 50%, transparent 50%);
+    background-position:
+      calc(100% - 12px) 55%,
+      calc(100% - 7px) 55%;
+    background-size:
+      5px 5px,
+      5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 1.5rem;
+  }
+  select.field option {
+    background: var(--color-bench);
+    color: var(--color-ivory);
+  }
+}
+
+/* Film grain over everything, very faint. */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.9'/></svg>");
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Ticket perforation */
+.perf-x {
+  background-image: radial-gradient(circle, currentColor 1.4px, transparent 1.6px);
+  background-size: 10px 4px;
+  background-repeat: repeat-x;
+  height: 4px;
+}
+.perf-y {
+  background-image: radial-gradient(circle, currentColor 1.4px, transparent 1.6px);
+  background-size: 4px 10px;
+  background-repeat: repeat-y;
+  width: 4px;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+.live-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media print {
+  .grain,
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+}

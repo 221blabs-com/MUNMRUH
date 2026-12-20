@@ -1,0 +1,45 @@
+import { SDGS, OUTCOMES } from '@/content/event';
+import { Reveal } from '@/components/ui/Reveal';
+import { SectionHead } from './SectionHead';
+
+export function Sdgs() {
+  return (
+    <section id="sdgs" className="shell py-[var(--section-y)]">
+      <SectionHead
+        index="03"
+        eyebrow="SDG Agenda"
+        title={['Five goals on', 'the order paper.']}
+        lede="The Draft SDG Policy Bill is built around five UN Sustainable Development Goals. Every question, motion and amendment ties back to one of them."
+      />
+
+      <div className="mt-16 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+        {SDGS.map((g, i) => (
+          <Reveal key={g.n} delay={i * 0.06} className="group relative flex flex-col overflow-hidden panel p-6 transition-transform duration-500 hover:-translate-y-1 lg:min-h-[22rem]">
+            <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: g.color }} />
+            <p className="font-display text-7xl leading-none" style={{ color: g.color }}>
+              {g.n}
+            </p>
+            <p className="label mt-4 text-muted">SDG {g.n}</p>
+            <h3 className="mt-2 font-display text-2xl leading-tight">{g.name}</h3>
+            <p className="mt-4 text-[0.9375rem] leading-relaxed text-ivory/75">{g.body}</p>
+          </Reveal>
+        ))}
+      </div>
+
+      <div className="mt-24 grid gap-10 lg:grid-cols-12">
+        <Reveal className="lg:col-span-3">
+          <p className="label text-brass">What delegates leave with</p>
+        </Reveal>
+        <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:col-span-9">
+          {OUTCOMES.map((o, i) => (
+            <Reveal key={o.title} delay={i * 0.06} className="border-t border-[var(--rule-strong)] pt-6">
+              <p className="font-mono text-sm text-brass">0{i + 1}</p>
+              <h3 className="mt-3 font-display text-2xl">{o.title}</h3>
+              <p className="mt-3 text-ivory/75">{o.body}</p>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
