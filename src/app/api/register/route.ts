@@ -1,5 +1,5 @@
 import { validateRegistration } from '@/lib/server/validate';
-import { attachOrder, createPending, findPaidDuplicates, seatsTaken } from '@/lib/server/registrations';
+import { attachOrder, createPending, findPaidDuplicates, markFailed, seatsTaken } from '@/lib/server/registrations';
 import { createOrder } from '@/lib/server/razorpay';
 import { env, optionalEnv } from '@/lib/server/env';
 import { handleError, json, rateLimited } from '@/lib/server/http';
@@ -38,6 +38,10 @@ export async function POST(req: Request) {
       amountPaise: q.totalPaise,
       receipt: reg.id,
       notes: { registrationId: reg.id, team: reg.teamName.slice(0, 200), party: partyById(reg.party)?.abbr ?? reg.party, size: String(reg.teamSize) },
+    }).catch(async (e) => {
+      // No order means no payment can follow: release the held seats at once.
+      await markFailed(reg.id, 'Payment gateway unavailable').catch(() => {});
+      throw e;
     });
     await attachOrder(reg.id, order.id);
 

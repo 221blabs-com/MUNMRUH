@@ -5,6 +5,9 @@ import { env } from './env';
 // RAZORPAY_API_BASE exists only for local end-to-end tests; production uses the real API.
 const API = process.env.RAZORPAY_API_BASE || 'https://api.razorpay.com/v1';
 
+/** Razorpay refused our credentials or is unreachable: not the buyer's fault, and not worth retrying at once. */
+export class GatewayError extends Error {}
+
 function auth() {
   return 'Basic ' + Buffer.from(`${env('RAZORPAY_KEY_ID')}:${env('RAZORPAY_KEY_SECRET')}`).toString('base64');
 }
@@ -18,7 +21,9 @@ export async function createOrder(input: { amountPaise: number; receipt: string;
     body: JSON.stringify({ amount: input.amountPaise, currency: 'INR', receipt: input.receipt, notes: input.notes, payment_capture: 1 }),
     cache: 'no-store',
   });
-  const data = await res.json();
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) throw new GatewayError(`Razorpay rejected the API key (${data?.error?.description || '401'}). Check RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET.`);
+  if (res.status >= 500) throw new GatewayError(`Razorpay is unavailable (${res.status}).`);
   if (!res.ok) throw new Error(data?.error?.description || 'Could not create Razorpay order');
   return data as { id: string; amount: number; currency: string; status: string };
 }
