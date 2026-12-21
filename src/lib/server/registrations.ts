@@ -274,3 +274,9 @@ export async function paidRegistrationsForEmail(email: string) {
   const ids = [...new Set(data.map((d) => d.registration_id))];
   return (await Promise.all(ids.map(getRegistration))).filter((r): r is Registration => !!r);
 }
+
+/** Removes a registration and, through the foreign key's cascade, its delegates. */
+export async function deleteRegistration(id: string) {
+  const rows = check(await supabase().from(T.registrations).delete().eq('id', id).select('id'), 'deleteRegistration') as { id: string }[];
+  return rows.length === 1;
+}

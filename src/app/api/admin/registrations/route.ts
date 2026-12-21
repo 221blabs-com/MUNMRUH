@@ -1,5 +1,5 @@
 import { requireAdmin } from '@/lib/server/admin-guard';
-import { listRegistrations } from '@/lib/server/registrations';
+import { deleteRegistration, listRegistrations } from '@/lib/server/registrations';
 import { handleError, json } from '@/lib/server/http';
 import { EVENT, PARTIES } from '@/content/event';
 
@@ -35,5 +35,19 @@ export async function GET() {
     });
   } catch (e) {
     return handleError(e, 'admin/registrations');
+  }
+}
+
+/** Deletes one registration and its delegates. Refunds are handled separately in Razorpay. */
+export async function DELETE(req: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+  try {
+    const id = new URL(req.url).searchParams.get('id')?.trim();
+    if (!id) return json({ error: 'Missing registration id.' }, 400);
+    const deleted = await deleteRegistration(id);
+    return deleted ? json({ ok: true, id }) : json({ error: 'Registration not found.' }, 404);
+  } catch (e) {
+    return handleError(e, 'admin/registrations:delete');
   }
 }
