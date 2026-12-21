@@ -13,7 +13,7 @@ Presented on **Festora** (221B Labs): Festora's mark, green intro animation, ema
 | Order of Business | `/agenda` | Scroll-linked timeline of the day with a live countdown |
 | The House | `/house` | Interactive 3D house map (drag to orbit, hover a seat), party roster linking to `/register?party=…`, benches |
 | Points of Information | `/faq` | Animated accordion with FAQPage structured data |
-| Register | `/register` | A live 3D bench fills a seat (in the party's colour) for each delegate you add; `?party=` preselects a party. Delegation of **2–5**. For each delegate: name, roll no, school, department, mobile, email. One party for the whole delegation. Payment through Razorpay Checkout |
+| Register | `/register` | A live 3D bench fills a seat (in the party's colour) for each delegate you add; `?party=` preselects a party. Individuals or delegations of up to **5**, same price per delegate. For each delegate: name, roll no, school, department, mobile, email. One party for the whole delegation. Payment through Razorpay Checkout |
 | Result pages | `/register/success`, `/register/failed` | On success the delegation's 3D bench stands and cheers under tricolour confetti. The success page refreshes itself until the webhook or the verify step confirms payment |
 | Passes | `/ticket/[id]?t=…` | HMAC-signed QR pass for each delegate. `/ticket/find` emails a delegate's passes to them again |
 | Admin | `/admin` (also `/admin.html`) | Stats, party strength, school split, search and filters, camera QR check-in desk, resending passes, CSV export |
