@@ -40,7 +40,7 @@ export function RegisterForm({ initialParty = '' }: { initialParty?: string }) {
   const reduce = useReducedMotion();
   const [teamName, setTeamName] = useState('');
   const [party, setParty] = useState(PARTIES.some((p) => p.id === initialParty) ? initialParty : '');
-  const [members, setMembers] = useState<M[]>([empty(), empty()]);
+  const [members, setMembers] = useState<M[]>([empty()]);
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState(''); // honeypot
   const [busy, setBusy] = useState<null | 'order' | 'pay' | 'verify'>(null);
@@ -49,8 +49,8 @@ export function RegisterForm({ initialParty = '' }: { initialParty?: string }) {
   const chosen = PARTIES.find((p) => p.id === party);
 
   // stable keys so add/remove animate the right card
-  const [ids, setIds] = useState(() => [1, 2]);
-  const [nextId, setNextId] = useState(3);
+  const [ids, setIds] = useState(() => [1]);
+  const [nextId, setNextId] = useState(2);
   const addMember = () => {
     setMembers((ms) => [...ms, empty()]);
     setIds((xs) => [...xs, nextId]);
@@ -132,8 +132,8 @@ export function RegisterForm({ initialParty = '' }: { initialParty?: string }) {
         <fieldset>
           <legend className="label mb-6 text-brass">01 · Your delegation</legend>
           <label className="block">
-            <span className={lbl}>Delegation name</span>
-            <input required minLength={2} maxLength={60} className="field" value={teamName} onChange={(e) => setTeamName(e.target.value)} autoComplete="off" placeholder="e.g. The Fourth Estate" />
+            <span className={lbl}>Delegation name{members.length === 1 ? <span className="normal-case tracking-normal text-muted"> · optional when registering alone</span> : null}</span>
+            <input required={members.length > 1} minLength={2} maxLength={60} className="field" value={teamName} onChange={(e) => setTeamName(e.target.value)} autoComplete="off" placeholder="e.g. The Fourth Estate" />
           </label>
 
           <div className="mt-10">
@@ -170,7 +170,7 @@ export function RegisterForm({ initialParty = '' }: { initialParty?: string }) {
           <legend className="label mb-6 text-brass">
             02 · Delegates{' '}
             <span className="text-muted">
-              ({members.length} of {TEAM.max} · minimum {TEAM.min})
+              ({members.length} of {TEAM.max} · register alone or add up to {TEAM.max - 1} more)
             </span>
           </legend>
           <ol>
@@ -187,7 +187,7 @@ export function RegisterForm({ initialParty = '' }: { initialParty?: string }) {
               >
               <div className={`border-t border-[var(--rule-strong)] pt-6 ${i === members.length - 1 ? '' : 'pb-9 sm:pb-12'}`}>
                 <div className="flex items-baseline justify-between gap-4">
-                  <p className="font-display text-2xl">{i === 0 ? 'Delegation leader' : `Delegate ${i + 1}`}</p>
+                  <p className="font-display text-2xl">{i === 0 ? (members.length === 1 ? 'Delegate' : 'Delegation leader') : `Delegate ${i + 1}`}</p>
                   {i >= TEAM.min ? (
                     <button type="button" onClick={() => removeMember(i)} className="label text-muted hover:text-saffron">
                       Remove

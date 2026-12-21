@@ -1,4 +1,4 @@
-import { PARTIES, TEAM } from '@/content/event';
+import { PARTIES, TEAM, TEAM_COPY } from '@/content/event';
 import type { NewRegistration } from './registrations';
 
 const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
@@ -12,14 +12,16 @@ export const normalisePhone = (v: string) => v.replace(/[\s()-]/g, '').replace(/
 export function validateRegistration(body: unknown): { ok: true; data: NewRegistration } | { ok: false; error: string } {
   const b = (body ?? {}) as Record<string, unknown>;
   if (clean(b.website, 100)) return { ok: false, error: 'Invalid submission.' }; // honeypot
-  const teamName = clean(b.teamName, 60);
+  let teamName = clean(b.teamName, 60);
   const party = clean(b.party, 20);
-  if (teamName.length < 2) return { ok: false, error: 'Enter a delegation name.' };
   if (!PARTIES.some((p) => p.id === party)) return { ok: false, error: 'Choose the party your delegation represents.' };
   if (b.consent !== true) return { ok: false, error: 'Please accept the code of conduct and fee policy.' };
 
   const raw = Array.isArray(b.members) ? b.members : [];
-  if (raw.length < TEAM.min || raw.length > TEAM.max) return { ok: false, error: `A delegation has ${TEAM.min}–${TEAM.max} members.` };
+  if (raw.length < TEAM.min || raw.length > TEAM.max) return { ok: false, error: `Register ${TEAM_COPY}.` };
+  // Someone registering alone may leave the delegation name empty: their own name stands in.
+  if (teamName.length < 2 && raw.length === 1) teamName = clean((raw[0] as Record<string, unknown> | null)?.name, 60);
+  if (teamName.length < 2) return { ok: false, error: 'Enter a delegation name.' };
 
   const members = raw.map((m) => {
     const r = (m ?? {}) as Record<string, unknown>;
@@ -34,7 +36,7 @@ export function validateRegistration(body: unknown): { ok: true; data: NewRegist
   });
 
   for (const [i, m] of members.entries()) {
-    const who = i === 0 ? 'Delegation leader' : `Delegate ${i + 1}`;
+    const who = i === 0 ? (members.length === 1 ? 'Delegate' : 'Delegation leader') : `Delegate ${i + 1}`;
     if (m.name.length < 2) return { ok: false, error: `${who}: enter a full name.` };
     if (!ROLL.test(m.rollNo)) return { ok: false, error: `${who}: enter a valid roll number.` };
     if (m.school.length < 2) return { ok: false, error: `${who}: choose a school.` };

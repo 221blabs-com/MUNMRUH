@@ -256,7 +256,7 @@ export async function sendPaidEmails(r: Registration) {
     layout(
       'Registration confirmed',
       `${h1(`${esc(r.teamName)} takes its seats.`)}
-${p(`Thank you, ${esc(leader.name)}. Your delegation of ${r.teamSize} is registered for the ${esc(EVENT.fullName)}, representing the <strong>${esc(partyName(r.party))}</strong>. Every delegate receives their own QR pass by email.`)}
+${p(`Thank you, ${esc(leader.name)}. ${r.teamSize === 1 ? `You are registered for the ${esc(EVENT.fullName)}, representing the <strong>${esc(partyName(r.party))}</strong>. Your QR pass is below.` : `Your delegation of ${r.teamSize} is registered for the ${esc(EVENT.fullName)}, representing the <strong>${esc(partyName(r.party))}</strong>. Every delegate receives their own QR pass by email.`}`)}
 ${passCard(r, leader, leaderQr.content_id!)}
 ${eventCard()}
 ${card('Receipt', receipt(r))}

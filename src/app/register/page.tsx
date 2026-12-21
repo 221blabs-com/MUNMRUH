@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { RegisterForm } from '@/components/register/RegisterForm';
-import { EVENT, TEAM } from '@/content/event';
+import { EVENT, TEAM, TEAM_COPY } from '@/content/event';
 import { DELEGATE_FEE, EARLY_BIRD, PER_DELEGATE_TOTAL, PLATFORM_FEE, REGULAR_FEE } from '@/lib/pricing';
 import { formatINR } from '@/lib/format';
 import { HemicycleAside } from '@/components/site/PageHero';
 
 export const metadata: Metadata = {
   title: 'Register your delegation',
-  description: `Register a delegation of ${TEAM.min}–${TEAM.max} for ${EVENT.fullName}. ${EARLY_BIRD ? 'Early bird ' : ''}${formatINR(DELEGATE_FEE)} per delegate + ${formatINR(PLATFORM_FEE)} platform fee. Delegate kit, hard-copy certificate and refreshments included.`,
+  description: `Register ${TEAM_COPY} for ${EVENT.fullName}. ${EARLY_BIRD ? 'Early bird ' : ''}${formatINR(DELEGATE_FEE)} per delegate + ${formatINR(PLATFORM_FEE)} platform fee. Delegate kit, hard-copy certificate and refreshments included.`,
   alternates: { canonical: '/register' },
 };
 
@@ -24,7 +24,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
       </p>
       <h1 className="mt-4 max-w-[14ch] font-display sm:mt-6 text-display">Register your delegation.</h1>
       <p className="mt-5 max-w-[56ch] text-lede sm:mt-6 text-ivory/85">
-        {TEAM.min}–{TEAM.max} delegates per delegation ·{' '}
+        Individuals or delegations of up to {TEAM.max} ·{' '}
         {EARLY_BIRD ? (
           <>
             <span className="text-saffron">early bird</span> {formatINR(DELEGATE_FEE)} <s className="text-muted">{formatINR(REGULAR_FEE)}</s>

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { EVENT, TEAM } from '@/content/event';
+import { EVENT, TEAM_COPY } from '@/content/event';
 import { LazyChamber } from '@/components/three/LazyScenes';
 import { MaskedLines, Reveal } from '@/components/ui/Reveal';
 import { ArrowRight } from '@/components/ui/Icons';
@@ -88,8 +88,8 @@ export function Hero() {
                 </p>
                 <p className="mt-4 text-[0.9375rem] leading-relaxed text-ivory/85">
                   {EARLY_BIRD
-                    ? `The early bird price is for a limited time, before the pass returns to ${formatINR(REGULAR_FEE)}. Register a delegation of ${TEAM.min}–${TEAM.max} and every delegate gets:`
-                    : `Register a delegation of ${TEAM.min}–${TEAM.max} and every delegate gets:`}
+                    ? `The early bird price is for a limited time, before the pass returns to ${formatINR(REGULAR_FEE)}. Register ${TEAM_COPY} and every delegate gets:`
+                    : `Register ${TEAM_COPY} and every delegate gets:`}
                 </p>
                 <div className="mt-4 border-t border-[var(--rule)] pt-4">
                   <Inclusions variant="inline" />

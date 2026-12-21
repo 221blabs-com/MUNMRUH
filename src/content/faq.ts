@@ -12,8 +12,8 @@ export const FAQ = [
     a: 'Every delegate gets a delegate kit, a hard-copy certificate of participation, and refreshments through the day — along with a seat for the full sitting and a personal QR pass.',
   },
   {
-    q: 'How big is a delegation?',
-    a: `Register as a delegation of ${TEAM.min} to ${TEAM.max} members. The first member is the delegation leader and receives the receipt and all updates.`,
+    q: 'Can I register on my own?',
+    a: `Yes. Register on your own, or as a delegation of up to ${TEAM.max} members, at the same price per delegate. In a delegation, the first member is the leader and receives the receipt and all updates.`,
   },
   {
     q: 'How are parties assigned?',

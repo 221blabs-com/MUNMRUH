@@ -36,7 +36,10 @@ export const EVENT = {
 } as const;
 
 /** Team size for one delegation. */
-export const TEAM = { min: 2, max: 5 } as const;
+export const TEAM = { min: 1, max: 5 } as const;
+
+/** How team size reads in copy: individuals and delegations, same price per delegate. */
+export const TEAM_COPY = `on your own or as a delegation of up to ${TEAM.max}`;
 
 export const STATS = [
   { value: '250', label: 'Student delegates' },

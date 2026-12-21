@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { EVENT, TEAM } from '@/content/event';
+import { EVENT, TEAM_COPY } from '@/content/event';
 import { DELEGATE_FEE, EARLY_BIRD, EARLY_BIRD_SAVING, PER_DELEGATE_TOTAL, PLATFORM_FEE, REGULAR_FEE } from '@/lib/pricing';
 import { Inclusions } from '@/components/ui/Inclusions';
 import { formatINR } from '@/lib/format';
@@ -22,7 +22,7 @@ export function Pass() {
               in the House.
             </h2>
             <p className="mt-6 max-w-[48ch] text-lede text-ivory/80">
-              Register a delegation of {TEAM.min}–{TEAM.max}. Choose your party, pay once for everyone, and each delegate gets a personal QR pass by email for the registration desk.
+              Register {TEAM_COPY}. Choose your party, pay once for everyone, and each delegate gets a personal QR pass by email for the registration desk.
             </p>
             <p className="label mt-10 text-brass">Every delegate gets</p>
             <div className="mt-4">

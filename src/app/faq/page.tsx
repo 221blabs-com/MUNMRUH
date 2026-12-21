@@ -21,7 +21,7 @@ export default function FaqPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PageHero index="04" eyebrow="Points of Information" title={['Points of', 'information.']} lede="Everything delegates ask before the sitting." />
       <Faq />
-      <NextPage href="/register" eyebrow="Ready?" title="Register your delegation" note="2–5 delegates, one party, one payment — a QR pass for everyone." />
+      <NextPage href="/register" eyebrow="Ready?" title="Register your delegation" note="On your own or up to 5 together, one party, one payment — a QR pass for everyone." />
     </>
   );
 }

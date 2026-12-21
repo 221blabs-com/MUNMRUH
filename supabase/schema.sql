@@ -10,7 +10,7 @@ create table if not exists public.ypc_registrations (
   status              text not null default 'created' check (status in ('created', 'paid', 'failed')),
   team_name           text not null check (char_length(btrim(team_name)) between 2 and 60),
   party               text not null check (party in ('aap', 'bsp', 'bjp', 'cpim', 'inc', 'npp', 'cjp')),
-  team_size           int  not null check (team_size between 2 and 5),
+  team_size           int  not null check (team_size between 1 and 5),
   leader_email        text not null,
   amount_tickets      int  not null,
   amount_fees         int  not null,
@@ -25,6 +25,10 @@ create table if not exists public.ypc_registrations (
   updated_at          timestamptz not null default now(),
   paid_at             timestamptz
 );
+
+-- Individual registration (team of 1): widen the original 2–5 check on databases created before it.
+alter table public.ypc_registrations drop constraint if exists ypc_registrations_team_size_check;
+alter table public.ypc_registrations add constraint ypc_registrations_team_size_check check (team_size between 1 and 5);
 
 create index if not exists ypc_registrations_status_idx  on public.ypc_registrations (status);
 create index if not exists ypc_registrations_created_idx on public.ypc_registrations (created_at desc);

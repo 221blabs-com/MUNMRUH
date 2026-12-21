@@ -31,7 +31,7 @@ export function ConclaveBrief() {
           <dl className="grid gap-x-8 gap-y-7 border-t border-[var(--rule-strong)] pt-8 sm:grid-cols-2">
             {[
               { k: 'Format', v: 'Lok Sabha chamber — Question Hour, Zero Hour, Calling Attention Motions & Division Voting' },
-              { k: 'Delegation', v: 'Teams of 2–5 delegates, each representing a party bloc' },
+              { k: 'Delegation', v: 'Individuals or teams of up to 5, each representing a party bloc' },
             ].map((d, i) => (
               <Reveal key={d.k} delay={0.05 + i * 0.06}>
                 <dt className="label text-muted">{d.k}</dt>
